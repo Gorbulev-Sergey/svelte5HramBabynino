@@ -10,16 +10,6 @@
 		<div class="flex-grow-1 d-flex flex-wrap align-items-center justify-content-center gap-1">
 			<b class="mb-0">Контакты для связи:</b>
 			<div class="d-inline-flex flex-wrap align-items-center justify-content-center gap-1">
-				<i>храм:</i>
-				<div class="d-flex flex-lg-row flex-wrap text-nowrap align-items-center gap-1">
-					<a
-						class="badge bg-dark text-light text-decoration-none"
-						href="tel:89029346362"
-						target="_blank">+79029346362</a
-					>,
-				</div>
-			</div>
-			<div class="d-inline-flex flex-wrap align-items-center justify-content-center gap-1">
 				<i>иерей Алексий (настоятель):</i>
 				<div class="d-flex flex-wrap text-nowrap justify-content-center align-items-center gap-1">
 					<a
