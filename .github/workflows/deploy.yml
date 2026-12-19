@@ -16,6 +16,7 @@ jobs:
           key: ${{ secrets.SSH_KEY }}
           port: ${{ secrets.SSH_PORT }}
           script: |
+            set -e
             cd /var/www/svelte5HramBabynino
             git pull --ff-only
             npm ci
