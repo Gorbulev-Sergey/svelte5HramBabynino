@@ -75,7 +75,7 @@
 		<div>
 			<a
 				href="https://tips.tips/000469265"
-				class="btn btn-dark border-0 text-light mt-1"
+				class="btn btn-primary border-0 text-light mt-1"
 				target="_blank">Поддержать наш храм</a>
 		</div>
 
