@@ -15,10 +15,10 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
           port: ${{ secrets.SSH_PORT }}
-          script_stop: true
           script: |
             cd /var/www/svelte5HramBabynino
             git pull --ff-only
             npm ci
             npm run build
-            pm2 reload svelte5HramBabynino
+            pm2 reload svelte5HramBabynino --update-env 2>/dev/null || pm2 start build/index.js --name svelte5HramBabynino
+            pm2 save
