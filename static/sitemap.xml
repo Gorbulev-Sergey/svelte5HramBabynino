@@ -3,19 +3,19 @@
   xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" 
   xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/siteindex.xsd">
   <url>
-    <loc>https://hram-babynino.ru/posts</loc>
+    <loc>https://hram.babynino.seric.ru/posts</loc>
     <priority>1</priority>
   </url>
   <url>
-    <loc>https://hram-babynino.ru/schedule</loc>
+    <loc>https://hram.babynino.seric.ru/schedule</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://hram-babynino.ru/photos</loc>
+    <loc>https://hram.babynino.seric.ru/photos</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://hram-babynino.ru/contacts</loc>
+    <loc>https://hram.babynino.seric.ru/contacts</loc>
     <priority>0.6</priority>
   </url>
 </urlset>
