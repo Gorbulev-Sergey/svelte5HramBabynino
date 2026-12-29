@@ -6,7 +6,7 @@
 	import 'swiper/css';
 	import 'swiper/css/navigation';
 	import 'swiper/css/pagination';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 
 	let { data } = $props();
 	let album = $derived(data.album);
@@ -14,8 +14,8 @@
 
 	let downloadImage = async (imageSrc: string, i: number) => {
 		fetch(imageSrc)
-			.then(r => r.blob())
-			.then(r => {
+			.then((r) => r.blob())
+			.then((r) => {
 				let link = document.createElement('a');
 				link.href = URL.createObjectURL(r);
 				link.download = `${album.title.replace('"', '')}_${i + 1}`;
@@ -31,10 +31,10 @@
 
 	$effect.pre(() => {
 		document.documentElement.requestFullscreen();
-		document.onfullscreenchange = e => {
+		document.onfullscreenchange = (e) => {
 			if (!document.fullscreenElement) {
 				goto(`/photos#${data.uid}`, { replaceState: false });
-				document.onfullscreenchange = r => {};
+				document.onfullscreenchange = (r) => {};
 			}
 		};
 	});
@@ -58,35 +58,39 @@
 </script>
 
 {#if browser}
-	<div class="position-relative main" style="height:100svh;">
+	<div class="position-relative" style="height:100svh;" data-bs-theme="dark">
 		{#if album.title}
 			<div
 				class="position-absolute w-100 d-flex justify-content-between align-items-center p-3"
-				style="z-index:1000; left:0; top:0">
-				<div class="d-flex gap-2 align-items-center">
+				style="z-index:1000; left:0; top:0"
+			>
+				<div class="d-flex gap-1 align-items-center">
 					<button
 						aria-label="Скачать фотографию"
-						class="btn btn-light text-dark bg-light border-0 bg-opacity-75"
+						class="btn btn-sm rounded-3"
 						title="Скачать фотографию"
-						onclick={() => downloadImage(album.photos[sw.activeIndex].url, sw.activeIndex)}>
-						<i class="fa-solid fa-download"></i>
+						onclick={() => downloadImage(album.photos[sw.activeIndex].url, sw.activeIndex)}
+					>
+						<i class="bi bi-cloud-download"></i>
 					</button>
 					<button
 						aria-label="Скопировать url"
-						class="btn btn-light text-dark bg-light border-0 bg-opacity-75"
+						class="btn btn-sm rounded-3"
 						title="Скопировать url"
 						onclick={() => {
 							navigator.clipboard.writeText(album.photos[sw.activeIndex].url);
-						}}>
-						<i class="fa-solid fa-copy"></i>
+						}}
+					>
+						<i class="bi bi-copy"></i>
 					</button>
 				</div>
 				<button
-					aria-label=""
-					class="btn btn-light text-dark bg-light border-0 bg-opacity-75"
+					aria-label="Закрыть"
+					class="btn btn-sm rounded-3"
 					title="Закрыть"
-					onclick={() => goBack()}>
-					<i class="fa-solid fa-xmark"></i>
+					onclick={() => goBack()}
+				>
+					<i class="bi bi-x-lg"></i>
 				</button>
 			</div>
 
@@ -96,11 +100,11 @@
 						<div class="swiper-slide">
 							<div
 								class="h-100"
-								style="background-image: url({photo.url});
-							background-repeat: no-repeat; background-position: center; background-size: contain; min-height:100svh;">
-							</div>
+								style="background-image: url({photo.url}); background-color:var(--bs-bg-1);
+							background-repeat: no-repeat; background-position: center; background-size: contain; min-height:100svh;"
+							></div>
 							{#if photo.title}
-								<div class="carousel-caption my-text-white text-opacity-75 d-none d-md-block mb-2">
+								<div class="carousel-caption d-none md:d-block mb-2">
 									{photo.title}
 								</div>
 							{/if}
@@ -108,33 +112,27 @@
 					{/each}
 				</div>
 				<div class="swiper-pagination"></div>
-
-				<div class="swiper-button-prev my-text-white mx-4"></div>
-				<div class="swiper-button-next my-text-white mx-4"></div>
+				<div class="swiper-button-prev my-nav mx-4"></div>
+				<div class="swiper-button-next my-nav mx-4"></div>
 			</div>
 		{/if}
 	</div>
 {/if}
 
 <style>
-	:global(body),
-	.main {
-		background: #212529 !important;
-		color: #f8f9fa !important;
-	}
-	.my-text-white {
-		font-size: 1em;
-		color: white;
-	}
 	:global(.swiper) {
 		height: 100svh;
+		accent-color: white !important;
 	}
 	:global(.swiper-pagination) {
-		scale: 1.2;
+		scale: 2;
 		margin-bottom: 1em;
 		padding: 0 3em;
 	}
-	:global(.swiper-pagination-bullet-active) {
-		background-color: #ffffff !important;
+	.my-nav {
+		color: rgba(255, 255, 255, 0.5);
+	}
+	.my-nav:hover {
+		color: white;
 	}
 </style>

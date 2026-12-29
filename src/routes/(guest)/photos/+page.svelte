@@ -1,19 +1,21 @@
 <script lang="ts">
-	import type { Album as _Album } from '$lib/models/photos/Album';
-	import PageTitle from '$lib/components/PageTitle.svelte';
-	import Album from '$lib/components/photos/Album.svelte';
-	import Container from '$lib/components/Container.svelte';
-	import { SETTINGS } from '$lib/settings/settings.svelte.js';
+	import type { Album as _Album } from '#lib/models/photos/Album';
+	import PageTitle from '#lib/components/PageTitle.svelte';
+	import Album from '#lib/components/photos/Album.svelte';
+	import Container from '#lib/components/Container.svelte';
+	import { SETTINGS } from '#lib/settings/settings.svelte.js';
+	import Maket from '#lib/components/Maket/Maket.svelte';
+	import BreadCrumb from '#lib/components/BreadCrumb.svelte';
 
 	let { data } = $props();
 	let albums = $derived(data.albums);
-	let title = 'Фотографии';
+	let title = 'Галерея наших фотографий';
 	let description = 'Фотографии храма и событий нашего прихода';
 	let keywords = $derived(`бабынино, храм, храм бабынино, ${title}, ${description}`);
 
 	/*1-ый фильтр) Массив альбомов, отфильтрованных по строке поиска*/
 	let searchAlbums = $derived(
-		albums.filter(a =>
+		albums.filter((a) =>
 			a[1].title.toLowerCase().includes(SETTINGS.albums.filters.search.toLowerCase())
 		)
 	);
@@ -35,51 +37,66 @@
 	let getPagesCount = $derived(Math.ceil(searchAlbums.length / SETTINGS.albums.columns));
 </script>
 
-<Container>
-	<PageTitle {title} {description} {keywords} _class="mb-4">
-		<div
-			class="d-flex flex-wrap flex-sm-nowrap align-items-center justify-content-end gap-lg-3 gap-2">
-			<!-- Строка поиска -->
-			<div class="input-group input-group-sm border-0 rounded flex-nowrap">
-				<div class="p-2 rounded-start bg-white text-dark text-opacity-50">
-					<i class="fa-solid fa-magnifying-glass"></i>
+<Maket {data}>
+	{#snippet breadCrumb()}
+		<BreadCrumb routes={[{ title: 'Фотографии', url: 'photos' }]} />
+	{/snippet}
+	{#snippet sub()}
+		<div class="d-flex align-items-center justify-content-between">
+			<div class="ps-2 my-0 great-vibes-regular"><b>{title}</b></div>
+			<div class="d-flex align-items-center justify-content-end gap-2">
+				<!-- Строка поиска -->
+				<div class="d-flex border-0 rounded-3 flex-nowrap">
+					<div class="p-1 rounded-start">
+						<i class="bi bi-search"></i>
+					</div>
+					<input
+						class="form-control form-control-sm rounded-3 bg-white text-dark border-0"
+						bind:value={SETTINGS.albums.filters.search}
+						placeholder="Поиск фотоальбомов"
+					/>
+					{#if SETTINGS.albums.filters.search}
+						<button
+							title="Очистить"
+							class="btn btn-sm bg-white border-0"
+							onclick={() => (SETTINGS.albums.filters.search = '')}
+						>
+							<i class="bi bi-x-lg"></i>
+						</button>
+					{/if}
 				</div>
-				<input
-					class="form-control bg-white text-dark border-0"
-					bind:value={SETTINGS.albums.filters.search}
-					placeholder="Поиск фотоальбомов" />
-				<button
-					title="Очистить"
-					class="btn btn-light bg-white border-0"
-					onclick={() => (SETTINGS.albums.filters.search = '')}
-					><i class="fa-solid fa-xmark"></i></button>
-			</div>
-			<div class="d-flex align-items-center gap-1">
-				<div class="small text-dark">сначала:</div>
-				<button
-					class="btn btn-sm btn-dark"
-					onclick={() => (SETTINGS.albums.filters.isNewFirst = !SETTINGS.albums.filters.isNewFirst)}
-					>{SETTINGS.albums.filters.isNewFirst ? 'новые' : 'старые'}</button>
+				<div class="d-flex align-items-center gap-2">
+					<div class="small text-dark">сначала:</div>
+					<button
+						class="btn btn-sm rounded-3"
+						onclick={() =>
+							(SETTINGS.albums.filters.isNewFirst = !SETTINGS.albums.filters.isNewFirst)}
+					>
+						{SETTINGS.albums.filters.isNewFirst ? 'новые' : 'старые'}
+					</button>
+				</div>
 			</div>
 		</div>
-	</PageTitle>
-
-	<div class="d-flex flex-column gap-3">
-		<div
-			class="row row-cols-1 row-cols-md-2 row-cols-lg-{SETTINGS.albums
-				.columns} g-3 justify-content-center">
-			{#each albumsByCountOnPage as [uid, album]}
-				<div class="col">
-					<Album {uid} {album} />
-				</div>
-			{/each}
-		</div>
-		{#if SETTINGS.albums.pages < getPagesCount}
-			<div class="d-flex justify-content-center w-100 mt-3">
-				<button
-					class="btn bg-secondary bg-opacity-10 text-bg-light border-0 px-3"
-					onclick={() => SETTINGS.albums.pages++}>Загрузить ещё...</button>
+	{/snippet}
+	<Container>
+		<div class="d-flex flex-column gap-4">
+			<div
+				class="row row-cols-1 md:row-cols-2 lg:row-cols-{SETTINGS.albums
+					.columns} g-4 justify-content-center"
+			>
+				{#each albumsByCountOnPage as [uid, album]}
+					<div class="col">
+						<Album {uid} {album} />
+					</div>
+				{/each}
 			</div>
-		{/if}
-	</div>
-</Container>
+			{#if SETTINGS.albums.pages < getPagesCount}
+				<div class="d-flex justify-content-center w-100 mt-3">
+					<button class="btn rounded-3 px-5" onclick={() => SETTINGS.albums.pages++}>
+						Загрузить ещё...
+					</button>
+				</div>
+			{/if}
+		</div>
+	</Container>
+</Maket>

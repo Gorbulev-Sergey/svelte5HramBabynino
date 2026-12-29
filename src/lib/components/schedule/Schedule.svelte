@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { IField } from '$lib/models/schedule/Field';
+	import type { IField } from '#lib/models/schedule/Field';
 	import { monthToStringWithEnd } from './scheduleAddons';
 
 	interface IProps {
@@ -14,33 +14,35 @@
 	}
 </script>
 
-<div class="d-flex flex-column rounded rounded-1 bg-white pt-1 overflow-x-auto">
+<div class="d-flex flex-column rounded-3 rounded-3 bg-body pt-1 overflow-x-auto">
 	<h3 class="only-print text-center mb-3 text-uppercase">Расписание богослужений</h3>
 	{#if Object.keys(schedule).length > 0}
 		<div class="mb-1 no-print" style="display: grid; grid-template-columns: .15fr 1fr;">
 			<div class="text-center py-2 px-2" style="min-width: 8.2em;">
-				<span class="badge bg-dark text-light">Дата</span>
+				<span class="badge bg-2 rounded-3">Дата</span>
 			</div>
 			<div style="display: grid; grid-template-columns: 1fr .1fr .4fr">
 				<div class="py-2 text-start ps-4 pe-2" style="min-width: 13em;">
-					<span class="badge bg-dark text-light">Праздник</span>
+					<span class="badge bg-2 rounded-3">Праздник</span>
 				</div>
 				<div class="py-2 text-center px-2" style="min-width: 5em;">
-					<span class="badge bg-dark text-light">Время</span>
+					<span class="badge bg-2 rounded-3">Время</span>
 				</div>
 				<div class="py-2 text-start ps-4 pe-2" style="min-width: 10em;">
-					<span class="badge bg-dark text-light">Богослужение</span>
+					<span class="badge bg-2 rounded-3">Богослужение</span>
 				</div>
 			</div>
 		</div>
 		{#each Object.entries(schedule) as [date, item], i}
 			<div
-				class={`for-print ${new Date(date).getDay() == 0 ? 'bg-secondary text-danger bg-opacity-10' : 'bg-white text-dark'} 
-					${i == Object.keys(schedule).length - 1 ? 'rounded-bottom pb-1' : ''}`}
-				style="display: grid; grid-template-columns: .16fr 1fr;">
+				class={`for-print ${new Date(date).getDay() == 0 ? 'bg-2 fg-danger bg-opacity-80' : 'bg-body'} 
+					${i == Object.keys(schedule).length - 1 ? 'rounded-bottom rounded-3 pb-1' : ''}`}
+				style="display: grid; grid-template-columns: .16fr 1fr;"
+			>
 				<div
 					class="d-flex flex-column justify-content-start text-center align-items-center py-1 px-2 for-print"
-					style="min-width: 8em;">
+					style="min-width: 8em;"
+				>
 					<b>{Number(date.slice(8, 10))} {monthToStringWithEnd(new Date(date))}</b>
 					<i>
 						{new Date(date).toLocaleDateString('Ru-ru', {
@@ -58,7 +60,8 @@
 							j < item.length - 1
 								? 'border-bottom border-secondary border-opacity-10'
 								: ''}"
-							style="min-width: 5em;">
+							style="min-width: 5em;"
+						>
 							{@html schedule[date][j].time}
 						</div>
 						<i
@@ -66,14 +69,15 @@
 							j < item.length - 1
 								? 'border-bottom border-secondary border-opacity-10'
 								: ''}"
-							style="min-width: 10em;">
+							style="min-width: 10em;"
+						>
 							{@html schedule[date][j].pray}
 						</i>
 					{/each}
 				</div>
 			</div>
 			{#if i != Object.keys(schedule).length - 1}
-				<hr class="my-0 mx-0 p-0 border-secondary border-opacity-50" />
+				<hr class="my-0 mx-0 p-0 border-subtle border-opacity-40" />
 			{/if}
 		{/each}
 	{:else}

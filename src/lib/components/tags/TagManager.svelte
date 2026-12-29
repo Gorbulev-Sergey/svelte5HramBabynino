@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Tag from './Tag.svelte';
-	import { Tag as _Tag, type ITag } from '$lib/models/Tag';
+	import { Tag as _Tag, type ITag } from '#lib/models/Tag';
 	import TagSelector from './TagSelector.svelte';
 	import { onMount } from 'svelte';
 
@@ -10,7 +10,7 @@
 		selectedTag?: ITag;
 		selectedTags: ITag[];
 		_class?: string;
-		isTagsListShow: boolean;
+		isTagsListShow?: boolean;
 		onSelect?: () => void;
 	}
 
@@ -22,7 +22,7 @@
 		_class = '',
 		isTagsListShow = true,
 		onSelect = () => {
-			tags = tags.filter(t => !selectedTags.includes(t));
+			tags = tags.filter((t) => !selectedTags.includes(t));
 		}
 	}: IProps = $props();
 
@@ -32,8 +32,9 @@
 </script>
 
 <div
-	class="d-flex justify-content-center text-center align-items-center flex-wrap gap-1
-	 {tags.length == 0 ? 'hide' : ''} {_class}">
+	class="d-flex align-items-center flex-wrap gap-1
+	 {tags.length == 0 ? 'hide' : ''} {_class}"
+>
 	<TagSelector
 		{title}
 		{tags}
@@ -42,21 +43,23 @@
 			if (selectedTag.name != '') {
 				if (!selectedTags) selectedTags = [];
 				selectedTags = [...selectedTags, selectedTag];
-				tags = tags.filter(t => t.name != selectedTag.name);
+				tags = tags.filter((t) => t.name != selectedTag.name);
 				selectedTag = _Tag();
 				onSelect();
 			}
-		}} />
+		}}
+	/>
 	{#if selectedTags && isTagsListShow}
-		<div class="d-flex justify-content-center align-items-center flex-wrap gap-0">
+		<div class="d-flex align-items-center flex-wrap gap-1">
 			{#each selectedTags as item}
 				<Tag
 					{item}
 					onDelete={() => {
 						tags = [...tags, item];
-						selectedTags = selectedTags.filter(t => t.name != item.name);
+						selectedTags = selectedTags.filter((t) => t.name != item.name);
 						onSelect();
-					}} />
+					}}
+				/>
 			{/each}
 		</div>
 	{/if}

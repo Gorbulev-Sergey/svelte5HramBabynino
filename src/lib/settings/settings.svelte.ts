@@ -1,9 +1,9 @@
-import { Tag } from '$lib/models/Tag';
+import { Tag } from '#lib/models/Tag.ts';
 import type { Snippet } from 'svelte';
 
 export enum EFixedUnfixed {
-	'закреплённые',
-	'незакреплённые',
+	закреплённые,
+	незакреплённые,
 	'закреплённые и незакреплённые'
 }
 
@@ -11,12 +11,16 @@ export let SETTINGS = $state({
 	ADMIN: {
 		Header: {} as Snippet<[]>,
 		schedule: { date: new Date().toISOString().slice(0, 7) },
-		isCompactMode: false,
+		sidebar: {
+			width: 0,
+			height: 100,
+			isOpen: true
+		},
 		posts: {
-			columns: { now: 4, max: 6 },
-			step: 4,
+			columns: { now: 5, max: 6 },
+			step: 5,
 			pages: 1,
-			showedPosts: { главное: 4 } as { [key: string]: number },
+			showedPosts: { главное: 5 } as { [key: string]: number },
 			filters: {
 				published: true,
 				pinned: false,
@@ -26,8 +30,8 @@ export let SETTINGS = $state({
 			}
 		},
 		albums: {
-			columns: { now: 3, max: 6 },
-			step: 6,
+			columns: { now: 4, max: 8 },
+			step: 8,
 			pages: 2,
 			filters: {
 				isNewFirst: true
@@ -39,8 +43,8 @@ export let SETTINGS = $state({
 		}
 	},
 	albums: {
-		columns: 3,
-		step: 6,
+		columns: 4,
+		step: 12,
 		pages: 1,
 		filters: {
 			search: '',

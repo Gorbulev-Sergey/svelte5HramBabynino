@@ -1,4 +1,4 @@
-import { SETTINGS } from '$lib/settings/settings.svelte';
+import { SETTINGS } from '#lib/settings/settings.svelte';
 import { isHostEnabled } from '../../(guest)/checkHostName.js';
 
 export async function POST({ request }) {

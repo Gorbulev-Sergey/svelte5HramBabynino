@@ -9,39 +9,43 @@
 	let { title, list = [], selectedItem = $bindable(), onSelect = () => {} }: IProps = $props();
 </script>
 
-<div class="btn-group btn-group-sm small">
+<div class="d-flex">
 	<div
-		class="{selectedItem
-			? `bg-${selectedItem} bg-opacity-25`
-			: 'bg-white'} text-dark px-2 py-1 rounded-start"
-		style="cursor:default;">
+		class="d-flex align-items-center small {selectedItem
+			? `bg-${selectedItem} bg-opacity-50`
+			: 'bg-body'} px-2 py-1 rounded-start-3"
+		style="cursor:default;"
+	>
 		{title}:
 		<b>{selectedItem}</b>
 	</div>
 	<button
 		aria-label={title}
-		class="btn btn-sm btn-dark text-light rounded-end"
-		data-bs-toggle="dropdown">
+		class="btn btn-sm rounded-0 border-0 px-2 rounded-end-3"
+		data-bs-toggle="menu"
+	>
 		<i class="fa-solid fa-chevron-down"></i>
 	</button>
-	<ul class="dropdown-menu text-dark" style="max-height: 75vh;">
-		<li>
-			<button
-				class="dropdown-item {!selectedItem ? 'fw-bold' : ''}"
-				onclick={() => {
-					selectedItem = null;
-					onSelect();
-				}}>{'null'}</button>
-		</li>
+	<div class="menu border-0 rounded-3">
+		<button
+			class="menu-item rounded-3 {!selectedItem ? 'fw-bold' : ''}"
+			onclick={() => {
+				selectedItem = null;
+				onSelect();
+			}}
+		>
+			{'null'}
+		</button>
 		{#each [...list].sort((a, b) => a.localeCompare(b)) as item}
-			<li>
-				<button
-					class="dropdown-item text-{item} {selectedItem == item ? 'fw-bold' : ''}"
-					onclick={() => {
-						selectedItem = item;
-						onSelect();
-					}}>{item}</button>
-			</li>
+			<button
+				class="menu-item rounded-3 fg-{item} {selectedItem == item ? 'fw-bold' : ''}"
+				onclick={() => {
+					selectedItem = item;
+					onSelect();
+				}}
+			>
+				{item}
+			</button>
 		{/each}
-	</ul>
+	</div>
 </div>

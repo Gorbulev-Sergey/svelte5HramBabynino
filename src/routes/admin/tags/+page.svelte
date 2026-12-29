@@ -1,9 +1,11 @@
 <script lang="ts">
-	import Modal from '$lib/components/Modal.svelte';
-	import PageTitle from '$lib/components/admin/PageTitle.svelte';
-	import { Tag, type ITag } from '$lib/models/Tag';
-	import { db } from '$lib/settings/firebase';
-	import { SETTINGS } from '$lib/settings/settings.svelte';
+	import BreadCrumb from '#lib/components/BreadCrumb.svelte';
+	import MaketAdmin from '#lib/components/Maket/MaketAdmin.svelte';
+	import Modal from '#lib/components/Modal.svelte';
+	import PageTitle from '#lib/components/admin/PageTitle.svelte';
+	import { Tag, type ITag } from '#lib/models/Tag';
+	import { db } from '#lib/settings/firebase';
+	import { SETTINGS } from '#lib/settings/settings.svelte';
 	import { onValue, ref, set, update } from 'firebase/database';
 	import { onMount } from 'svelte';
 
@@ -21,74 +23,84 @@
 	}
 
 	onMount(async () => {
-		SETTINGS.ADMIN.Header = header;
-		onValue(ref(db, '/tags'), s => {
+		onValue(ref(db, '/tags'), (s) => {
 			if (s.exists()) {
 				tags = Object.values(s.val());
 			}
 		});
 	});
+
+	let { data } = $props();
 </script>
 
-{#snippet header()}
-	<PageTitle title="Теги">
-		<button class="btn btn-dark text-light" onclick={() => (isModalShow = true)}>Создать</button>
-	</PageTitle>
-{/snippet}
-
-<div class="d-flex flex-column align-items-start flex-wrap gap-1 text-dark">
-	{#each tags as item, i}
-		<div class="btn-group btn-group-sm">
-			<div
-				class="flex-grow-1 d-flex align-items-center gap-1 text-dark border ps-1 pe-2 rounded-start align-items-center"
-				style="cursor:default;">
-				<small class="badge bg-dark text-light" style="font-size: .7em;">{i + 1}</small>
-				{item.name}
-			</div>
-			<!-- svelte-ignore a11y_click_events_have_key_events -->
-			<!-- svelte-ignore a11y_no_static_element_interactions -->
-			<div
-				class="btn btn-dark text-light"
-				onclick={async () => {
-					tags.splice(i - 1, 0, tags.splice(i, 1)[0]);
-					saveToDb(tags);
-				}}>
-				<i class="fa-solid fa-angle-up"></i>
-			</div>
-			<!-- svelte-ignore a11y_click_events_have_key_events -->
-			<!-- svelte-ignore a11y_no_static_element_interactions -->
-			<div
-				class="btn btn-dark text-light"
-				onclick={async () => {
-					tags.splice(i + 1, 0, tags.splice(i, 1)[0]);
-					saveToDb(tags);
-				}}>
-				<i class="fa-solid fa-angle-down"></i>
-			</div>
-			<!-- svelte-ignore a11y_click_events_have_key_events -->
-			<!-- svelte-ignore a11y_no_static_element_interactions -->
-			<div
-				class="btn btn-dark text-light"
-				onclick={() => {
-					tag = item;
-					indexEditedTag = i;
-					isTagEdited = true;
-					isModalShow = true;
-				}}>
-				<i class="fa-solid fa-pencil"></i>
-			</div>
-			<!-- svelte-ignore a11y_click_events_have_key_events -->
-			<!-- svelte-ignore a11y_no_static_element_interactions -->
-			<div
-				class="btn btn-dark text-dark"
-				onclick={async () => {
-					saveToDb(tags.filter((t: ITag) => t != item));
-				}}>
-				<i class="fa-solid fa-trash text-danger"></i>
-			</div>
+<MaketAdmin {data}>
+	{#snippet breadCrumb()}
+		<BreadCrumb routes={[{ title: 'Теги', url: '/admin/tags' }]} hasStartArrow={false} />
+	{/snippet}
+	{#snippet medium()}
+		<div class="d-flex align-items-center justify-content-end">
+			<button
+				class="btn btn-sm btn-solid theme-inverse rounded-3"
+				onclick={() => (isModalShow = true)}
+			>
+				Создать
+			</button>
 		</div>
-	{/each}
-</div>
+	{/snippet}
+	<div class="d-flex flex-column align-items-start flex-wrap gap-1 text-dark">
+		{#each tags as item, i}
+			<div class="d-flex">
+				<div class="btn btn-sm p-1 rounded-3 rounded-end-0 border-0" style="cursor:default;">
+					<div class="d-flex align-items-center gap-2">
+						<small class="badge badge-sm px-1 bg-4 rounded-3">{i + 1}</small>
+						<div>{item.name}</div>
+					</div>
+				</div>
+				<button
+					title="Переместить наверх"
+					class="btn btn-sm rounded-0 border-0"
+					onclick={async () => {
+						tags.splice(i - 1, 0, tags.splice(i, 1)[0]);
+						saveToDb(tags);
+					}}
+				>
+					<i class="bi bi-chevron-up"></i>
+				</button>
+				<button
+					title="Переместить вниз"
+					class="btn btn-sm rounded-0 border-0"
+					onclick={async () => {
+						tags.splice(i + 1, 0, tags.splice(i, 1)[0]);
+						saveToDb(tags);
+					}}
+				>
+					<i class="bi bi-chevron-down"></i>
+				</button>
+				<button
+					title="Редактировать"
+					class="btn btn-sm rounded-0 border-0"
+					onclick={() => {
+						tag = item;
+						indexEditedTag = i;
+						isTagEdited = true;
+						isModalShow = true;
+					}}
+				>
+					<i class="bi bi-pencil-fill"></i>
+				</button>
+				<button
+					title="Удалить"
+					class="btn btn-sm rounded-3 border-0 rounded-start-0"
+					onclick={async () => {
+						saveToDb(tags.filter((t: ITag) => t != item));
+					}}
+				>
+					<i class="bi bi-trash2-fill fg-danger"></i>
+				</button>
+			</div>
+		{/each}
+	</div>
+</MaketAdmin>
 
 <Modal bind:isModalShow onClose={() => (tag = Tag())}>
 	<h5 class="text-dark">{modalTitle}</h5>
@@ -97,12 +109,15 @@
 		<input class="form-control text-dark" bind:value={tag.description} placeholder="описание" />
 		<div class="d-flex align-items-center justify-content-end gap-1">
 			<button
-				class="btn btn-light text-dark"
+				class="btn text-dark"
 				onclick={() => {
 					tag = Tag();
 					indexEditedTag = -1;
 					isModalShow = false;
-				}}>Отмена</button>
+				}}
+			>
+				Отмена
+			</button>
 			<button
 				class="btn btn-dark text-light"
 				onclick={() => {
@@ -127,7 +142,10 @@
 					indexEditedTag = -1;
 					isTagEdited = false;
 					isModalShow = false;
-				}}>Сохранить</button>
+				}}
+			>
+				Сохранить
+			</button>
 		</div>
 	</div>
 </Modal>

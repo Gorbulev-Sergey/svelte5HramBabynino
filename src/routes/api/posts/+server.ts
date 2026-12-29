@@ -1,6 +1,5 @@
-import { db } from '$lib/settings/firebase';
 import { get, ref } from 'firebase/database';
-import { checkHost, isHostEnabled } from '../../(guest)/checkHostName.js';
+import { db } from '#lib/settings/firebase.js';
 
 async function getPosts() {
 	let data = await get(ref(db, '/posts'));
@@ -8,5 +7,5 @@ async function getPosts() {
 }
 
 export async function GET({ request }) {
-	return checkHost(request, await getPosts());
+	return await getPosts();
 }

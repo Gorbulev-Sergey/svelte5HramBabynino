@@ -1,19 +1,30 @@
 <script lang="ts">
-	import { Tag, type ITag } from '$lib/models/Tag';
+	import { Tag, type ITag } from '#lib/models/Tag';
 
-	export let title = 'тег:';
-	export let tags: ITag[] = [];
-	export let selected = Tag('главное', 'Главное');
-	export let onSelect = (v: ITag) => v;
-	export let _class = '';
+	interface IProps {
+		title?: string;
+		tags?: ITag[];
+		selected?: ITag;
+		onSelect?: (v: ITag) => ITag;
+		_class?: string;
+	}
+
+	let {
+		title = 'тег:',
+		tags = [],
+		selected = Tag('главное', 'Главное'),
+		onSelect,
+		_class
+	}: IProps = $props();
 </script>
 
 <div class="btn-group {_class}">
 	<div class="btn btn-sm bg-dark text-light">{title}</div>
 	<div class="dropdown">
 		<button
-			class="btn btn-sm btn-light text-dark dropdown-toggle rounded-0 rounded-end"
-			data-bs-toggle="dropdown">
+			class="btn btn-sm text-dark dropdown-toggle rounded-0 rounded-end"
+			data-bs-toggle="dropdown"
+		>
 			{selected.name}
 		</button>
 		<ul class="dropdown-menu bg-light border-0 overflow-y-scroll" style="max-height: 75vh;">
@@ -23,11 +34,14 @@
 						<button
 							class="btn {item.name == selected.name
 								? 'fw-bold '
-								: ''} btn-sm btn-light text-dark rounded-0 w-100 text-start text-nowrap"
-							on:click={() => {
+								: ''} btn-sm text-dark rounded-0 w-100 text-start text-nowrap"
+							onclick={() => {
 								selected = item;
-								onSelect(item);
-							}}>{item.name}</button>
+								onSelect?.(item);
+							}}
+						>
+							{item.name}
+						</button>
 					</li>
 				{/each}
 			</div>

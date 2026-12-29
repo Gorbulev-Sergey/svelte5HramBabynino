@@ -1,8 +1,8 @@
 <script lang="ts">
-	import PageTitle from '$lib/components/admin/PageTitle.svelte';
-	import ModalPhoto from '$lib/components/ModalPhoto.svelte';
-	import { storage } from '$lib/settings/firebase';
-	import { SETTINGS } from '$lib/settings/settings.svelte';
+	import PageTitle from '#lib/components/admin/PageTitle.svelte';
+	import ModalPhoto from '#lib/components/ModalPhoto.svelte';
+	import { storage } from '#lib/settings/firebase';
+	import { SETTINGS } from '#lib/settings/settings.svelte';
 	import {
 		uploadBytes,
 		ref,
@@ -34,17 +34,17 @@
 	let documentsFolder = '/Documents';
 	let documentsRef: StorageReference = $derived(ref(storage, `${documentsFolder}`));
 
-	let getFolders = () => listAll(albumsRef).then(result => (folders = result.prefixes));
+	let getFolders = () => listAll(albumsRef).then((result) => (folders = result.prefixes));
 	let getPhotos = () => {
 		if (folders.length > 0) {
-			listAll(ref(storage, folders[selectedFolder].fullPath)).then(s => {
-				photos = s.items.filter(p => p.name != 'empty');
+			listAll(ref(storage, folders[selectedFolder].fullPath)).then((s) => {
+				photos = s.items.filter((p) => p.name != 'empty');
 			});
 		}
 	};
 	let getDocuments = () => {
 		if (folders.length > 0) {
-			listAll(documentsRef).then(s => {
+			listAll(documentsRef).then((s) => {
 				documents = s.items;
 			});
 		}
@@ -52,8 +52,8 @@
 
 	let downloadImage = async (imageSrc: string, title: string) => {
 		fetch(imageSrc)
-			.then(r => r.blob())
-			.then(r => {
+			.then((r) => r.blob())
+			.then((r) => {
 				let link = document.createElement('a');
 				link.href = URL.createObjectURL(r);
 				link.download = title;
@@ -76,15 +76,21 @@
 	<PageTitle title={tabs.tab[tabs.selectedTab]}>
 		<div class="nav d-flex flex-wrap">
 			<a
-				class="flex-grow-1 btn btn-light text-dark border-0 rounded-0 rounded-start py-2 active"
+				class="flex-grow-1 btn text-dark border-0 rounded-0 rounded-start py-2 active"
 				data-bs-toggle="tab"
 				href="#photos"
-				onclick={() => (tabs.selectedTab = 0)}>Фотографии</a>
+				onclick={() => (tabs.selectedTab = 0)}
+			>
+				Фотографии
+			</a>
 			<a
-				class="flex-grow-1 btn btn-light text-dark rounded-0 rounded-end border-0 py-2"
+				class="flex-grow-1 btn text-dark rounded-0 rounded-end border-0 py-2"
 				data-bs-toggle="tab"
 				href="#documents"
-				onclick={() => (tabs.selectedTab = 1)}>Документы</a>
+				onclick={() => (tabs.selectedTab = 1)}
+			>
+				Документы
+			</a>
 		</div>
 	</PageTitle>
 {/snippet}
@@ -98,24 +104,31 @@
 					<input
 						class="form-control bg-light text-dark border-0"
 						bind:value={newFolderName}
-						placeholder="имя новой папки" />
+						placeholder="имя новой папки"
+					/>
 					<button
-						class="btn btn-light text-dark"
+						class="btn text-dark"
 						onclick={() => (newFolderName = '')}
-						aria-label="имя новой папки"><i class="fa-solid fa-delete-left"></i></button>
+						aria-label="имя новой папки"
+					>
+						<i class="fa-solid fa-delete-left"></i>
+					</button>
 					<button
 						class="btn btn-dark"
 						onclick={() => {
 							// Пустой объект для создания новой папки
 							const empty = ref(storage, `${albumsFolder}/${newFolderName}/empty`);
 							// Создаём папку и записываем в неё пустой объект
-							uploadString(empty, 'Строка для инициализации папки').then(s => {
+							uploadString(empty, 'Строка для инициализации папки').then((s) => {
 								selectedFolder = 0;
 								newFolderName = '';
 								getFolders();
 								getPhotos();
 							});
-						}}>Создать</button>
+						}}
+					>
+						Создать
+					</button>
 				</div>
 			</PageTitle>
 			<div class="d-flex flex-wrap justify-content-start align-items-start gap-2 mb-1">
@@ -125,29 +138,32 @@
 					<div
 						class="d-flex align-items-center {selectedFolder == i
 							? 'bg-dark text-light'
-							: 'bg-light'} px-1 rounded-1"
+							: 'bg-light'} px-1 rounded-3"
 						style="cursor:pointer"
 						onclick={() => {
 							selectedFolder = i;
 							getPhotos();
-						}}>
+						}}
+					>
 						<div
 							class="d-flex align-items-baseline gap-1 p-1 text-wrap {selectedFolder == i
 								? 'text-light'
-								: 'text-dark'}">
+								: 'text-dark'}"
+						>
 							<i
 								class={folders[selectedFolder]?.name == item.name
 									? 'fa-solid fa-folder-open'
-									: 'fa-solid fa-folder'}></i>
+									: 'fa-solid fa-folder'}
+							></i>
 							{item.name}
 						</div>
 						<button
 							aria-label=""
-							class="btn btn-sm {selectedFolder == i ? 'btn-dark' : 'btn-light'} text-danger"
-							onclick={e => {
+							class="btn btn-sm {selectedFolder == i ? 'btn-dark' : ''} fg-danger"
+							onclick={(e) => {
 								e.stopPropagation();
-								listAll(ref(storage, `/${item.fullPath}`)).then(s => {
-									if (s.items.filter(p => p.name != 'empty').length == 0) {
+								listAll(ref(storage, `/${item.fullPath}`)).then((s) => {
+									if (s.items.filter((p) => p.name != 'empty').length == 0) {
 										deleteObject(ref(storage, `${item.fullPath}/empty`)).then(() => {
 											selectedFolder = 0;
 											getFolders();
@@ -155,7 +171,10 @@
 										});
 									}
 								});
-							}}><i class="fa-solid fa-xmark"></i></button>
+							}}
+						>
+							<i class="fa-solid fa-xmark"></i>
+						</button>
 					</div>
 				{/each}
 			</div>
@@ -168,7 +187,8 @@
 								SETTINGS.ADMIN.albums.step = 1;
 							} else SETTINGS.ADMIN.albums.step++;
 							localStorage.setItem('countPhotoOnAdminPage', String(SETTINGS.ADMIN.albums.step));
-						}}>
+						}}
+					>
 						<span>колонки</span>
 						<span class="badge bg-light text-dark ms-1">{SETTINGS.ADMIN.albums.step}</span>
 					</button>
@@ -176,7 +196,10 @@
 						class="btn btn-dark text-light"
 						onclick={() => {
 							document.querySelector('#buttonSelectPhotos')?.click();
-						}}><i class="fa-solid fa-cloud-arrow-up me-1"></i>{labelFakeForUploadButton}</button>
+						}}
+					>
+						<i class="fa-solid fa-cloud-arrow-up me-1"></i>{labelFakeForUploadButton}
+					</button>
 					<input
 						id="buttonSelectPhotos"
 						hidden
@@ -207,7 +230,8 @@
 									});
 								});
 							}
-						}} />
+						}}
+					/>
 				</div>
 			</PageTitle>
 			{#if photos.length > 0}
@@ -222,29 +246,33 @@
 								onclick={() => {
 									selectedPhoto = s;
 									isSelectedPhotoShow = true;
-								}}>
+								}}
+							>
 								<div
-									class="d-flex align-items-start justify-content-end rounded-1 gap-1 p-1"
-									style="background-image: url({s}); background-repeat: no-repeat; background-position: center; background-size: cover; min-height:12em;">
+									class="d-flex align-items-start justify-content-end rounded-3 gap-1 p-1"
+									style="background-image: url({s}); background-repeat: no-repeat; background-position: center; background-size: cover; min-height:12em;"
+								>
 									<button
 										aria-label=""
-										class="btn btn-sm btn-light bg-light bg-opacity-25 border-0 text-dark"
+										class="btn btn-sm bg-light bg-opacity-25 border-0 text-dark"
 										title="Скачать фотографию"
-										onclick={() => downloadImage(s, photo.name)}>
+										onclick={() => downloadImage(s, photo.name)}
+									>
 										<i class="fa-solid fa-cloud-arrow-down"></i>
 									</button>
 									<button
 										aria-label=""
-										class="btn btn-sm btn-light bg-light bg-opacity-25 border-0 text-dark"
+										class="btn btn-sm bg-light bg-opacity-25 border-0 text-dark"
 										title="Скопировать url"
 										onclick={() => {
-											navigator.clipboard.writeText(s).then(s => {});
-										}}>
+											navigator.clipboard.writeText(s).then((s) => {});
+										}}
+									>
 										<i class="fa-solid fa-copy"></i>
 									</button>
 									<button
 										aria-label=""
-										class="btn btn-sm btn-light bg-light bg-opacity-25 border-0 text-danger"
+										class="btn btn-sm bg-light bg-opacity-25 border-0 fg-danger"
 										title="Удалить фото"
 										onclick={() => {
 											deleteObject(
@@ -254,7 +282,8 @@
 												)
 											);
 											getPhotos();
-										}}>
+										}}
+									>
 										<i class="fa-solid fa-xmark"></i>
 									</button>
 								</div>
@@ -272,7 +301,10 @@
 					class="btn btn-dark text-light"
 					onclick={() => {
 						document.querySelector('#buttonSelectDocuments')?.click();
-					}}><i class="fa-solid fa-cloud-arrow-up me-1"></i>{labelFakeForUploadButton}</button>
+					}}
+				>
+					<i class="fa-solid fa-cloud-arrow-up me-1"></i>{labelFakeForUploadButton}
+				</button>
 				<input
 					id="buttonSelectDocuments"
 					hidden
@@ -300,41 +332,47 @@
 								});
 							});
 						}
-					}} />
+					}}
+				/>
 			</div>
 		</PageTitle>
 		{#if documents.length > 0}
 			<div class="d-flex flex-column align-items-start gap-2">
 				{#each documents as doc, i}
 					{#await getDownloadURL(ref(storage, doc.fullPath)) then s}
-						<div class="d-flex align-items-baseline justify-content-end gap-1 bg-light rounded-1">
+						<div class="d-flex align-items-baseline justify-content-end gap-1 bg-light rounded-3">
 							<div class="text-dark">
 								<span class="badge bg-dark text-light ms-1">{i + 1}</span>
 								{doc.name}
 							</div>
 							<a
 								aria-label=""
-								class="btn btn-sm btn-light border-0 text-dark"
+								class="btn btn-sm border-0 text-dark"
 								title="Скачать файл"
 								href={s}
-								download>
+								download
+							>
 								<i class="fa-solid fa-cloud-arrow-down"></i>
 							</a>
 							<button
 								aria-label=""
-								class="btn btn-sm btn-light border-0 text-dark"
+								class="btn btn-sm border-0 text-dark"
 								title="Скопировать url"
 								onclick={() => {
-									navigator.clipboard.writeText(s).then(s => {});
-								}}><i class="fa-solid fa-copy"></i></button>
+									navigator.clipboard.writeText(s).then((s) => {});
+								}}
+							>
+								<i class="fa-solid fa-copy"></i>
+							</button>
 							<button
 								aria-label=""
-								class="btn btn-sm btn-light border-0 text-danger"
+								class="btn btn-sm border-0 fg-danger"
 								title="Удалить"
 								onclick={() => {
 									deleteObject(ref(storage, `/${documentsFolder}/${doc.name}`));
 									getDocuments();
-								}}>
+								}}
+							>
 								<i class="fa-solid fa-xmark"></i>
 							</button>
 						</div>
@@ -348,7 +386,8 @@
 <ModalPhoto
 	src={selectedPhoto}
 	bind:isShow={isSelectedPhotoShow}
-	onClose={() => (selectedPhoto = '')}></ModalPhoto>
+	onClose={() => (selectedPhoto = '')}
+></ModalPhoto>
 
 <style>
 	a.active {

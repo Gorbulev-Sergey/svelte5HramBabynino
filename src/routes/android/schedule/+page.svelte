@@ -1,10 +1,10 @@
 <script lang="ts">
-	import Container from '$lib/components/Container.svelte';
-	import PageTitleWrap from '$lib/components/PageTitleWrap.svelte';
-	import MonthPicker from '$lib/components/schedule/MonthPicker.svelte';
-	import { type IField } from '$lib/models/schedule/Field';
-	import { db } from '$lib/settings/firebase';
-	import { SETTINGS } from '$lib/settings/settings.svelte';
+	import Container from '#lib/components/Container.svelte';
+	import PageTitleWrap from '#lib/components/PageTitleWrap.svelte';
+	import MonthPicker from '#lib/components/schedule/MonthPicker.svelte';
+	import { type IField } from '#lib/models/schedule/Field';
+	import { db } from '#lib/settings/firebase';
+	import { SETTINGS } from '#lib/settings/settings.svelte';
 	import { get, ref } from 'firebase/database';
 
 	// Выбранная дата, год, месяц
@@ -30,7 +30,7 @@
 
 	$effect(() => {
 		dataMonth = {};
-		get(ref(db, `/schedule/${year}/${Number(month)}`)).then(r => {
+		get(ref(db, `/schedule/${year}/${Number(month)}`)).then((r) => {
 			if (r.exists()) {
 				dataMonth = r.val();
 			}
@@ -40,7 +40,7 @@
 
 	// Функция для настройки оформления наших элементов
 	function getInputColors(date: string) {
-		return new Date(date).getDay() == 0 ? 'text-danger' : 'text-dark';
+		return new Date(date).getDay() == 0 ? 'fg-danger' : 'text-dark';
 	}
 </script>
 
@@ -51,7 +51,7 @@
 		</div>
 	</PageTitleWrap>
 
-	<div class="d-flex flex-column rounded bg-white mx-2">
+	<div class="d-flex flex-column rounded-3 bg-white mx-2">
 		{#if daysInDataMonth > 0}
 			<div class="no-print mb-1" style="display: grid; grid-template-columns: .15fr 1fr;">
 				<div class="text-center py-2 px-2" style="min-width: 8.2em;">
@@ -72,12 +72,14 @@
 		{/if}
 		{#each Object.entries(dataMonth) as [date, item], i}
 			<div
-				class={`${new Date(date).getDay() == 0 ? 'bg-secondary text-danger bg-opacity-10' : 'bg-white text-dark'} 
+				class={`${new Date(date).getDay() == 0 ? 'bg-secondary fg-danger bg-opacity-10' : 'bg-white text-dark'} 
 					${i == daysInDataMonth - 1 ? 'rounded-bottom pb-1' : ''}`}
-				style="display: grid; grid-template-columns: .16fr 1fr;">
+				style="display: grid; grid-template-columns: .16fr 1fr;"
+			>
 				<div
 					class="d-flex flex-column justify-content-start text-center align-items-center py-1 px-2"
-					style="min-width: 8em;">
+					style="min-width: 8em;"
+				>
 					<b>{Number(date.slice(8, 10))} {monthToStringWithEnd}</b>
 					<i>
 						{new Date(date).toLocaleDateString('Ru-ru', {
@@ -92,7 +94,8 @@
 						</div>
 						<div
 							class={`text-center py-1 text-end ${getInputColors(date)} fw-bold`}
-							style="min-width: 5em;">
+							style="min-width: 5em;"
+						>
 							{@html dataMonth[date][j].time}
 						</div>
 						<div class={`text-wrap py-1 px-2 ${getInputColors(date)}`} style="min-width: 10em;">

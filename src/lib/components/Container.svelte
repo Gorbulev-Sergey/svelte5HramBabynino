@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { scale } from 'svelte/transition';
-	import { browser } from '$app/environment';
 	import Large from './Breakpoint/Large.svelte';
 	import Small from './Breakpoint/Small.svelte';
-	import { SETTINGS } from '$lib/settings/settings.svelte';
+	import { SETTINGS } from '#lib/settings/settings.svelte';
+	import { browser } from '$app/env';
 
 	let { children } = $props();
 </script>

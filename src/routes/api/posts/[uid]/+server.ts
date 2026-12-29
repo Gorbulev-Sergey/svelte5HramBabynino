@@ -1,4 +1,4 @@
-import { db } from '$lib/settings/firebase';
+import { db } from '#lib/settings/firebase';
 import { get, ref } from 'firebase/database';
 import { isHostEnabled } from '../../../(guest)/checkHostName';
 

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
-	import { Post, type IPost } from '$lib/models/Post';
+	import { Post, type IPost } from '#lib/models/Post';
 	import { type Snippet } from 'svelte';
 	import { slide } from 'svelte/transition';
+	import { page } from '$app/state';
 
 	interface Props {
 		uid?: string;
@@ -26,7 +26,8 @@
 <div
 	transition:slide
 	id={uid ? uid : ''}
-	class="{_class} card rounded-2 mb-3 p-0 {postColors} border-light">
+	class="{_class} card rounded-2 mb-3 p-0 {postColors} border-light"
+>
 	<div class="row g-0">
 		<div class="{post.cover ? 'col-9' : ''} d-flex flex-column">
 			<div class="card-body flex-grow-1 mb-1">
@@ -38,7 +39,7 @@
 				</div>
 				<div class="d-flex justify-content-between align-items-center mb-1">
 					<div class="d-flex align-items-center">
-						<div class="small text-danger">
+						<div class="small fg-danger">
 							{new Date(post.created).toLocaleDateString('ru-ru', {
 								day: 'numeric',
 								month: 'long',
@@ -60,7 +61,10 @@
 									class="badge {!post.inverted
 										? 'bg-dark bg-opacity-10 text-dark'
 										: 'bg-light bg-opacity-10 text-light'} text-decoration-none p-1 border-0"
-									onclick={() => goto(`/posts/${tag.name}`)}>{tag.name}</button>
+									onclick={() => goto(`/posts/${tag.name}`)}
+								>
+									{tag.name}
+								</button>
 							{/each}
 						{/if}
 					</div>
@@ -74,10 +78,13 @@
 					{#if post.content}
 						<div class="d-flex align-items-center justify-content-end mt-2">
 							<button
-								class="btn btn-sm {!post.inverted ? 'btn-dark text-light' : 'btn-light text-dark'}"
+								class="btn btn-sm {!post.inverted ? 'btn-dark text-light' : ' text-dark'}"
 								onclick={() => {
-									if (uid) goto(`/posts/details/${uid}?returnUrl=${$page.url.pathname}`);
-								}}><i class="fa-solid fa-circle-arrow-right me-2"></i>Подробнее</button>
+									if (uid) goto(`/posts/details/${uid}?returnUrl=${page.url.pathname}`);
+								}}
+							>
+								<i class="fa-solid fa-circle-arrow-right me-2"></i>Подробнее
+							</button>
 						</div>
 					{/if}
 				</div>
@@ -105,7 +112,8 @@
 									'https://vkvideo.ru/video',
 									`https://vkvideo.ru/video_ext.php?oid=-${post.cover.video?.split('-')[1]?.split('_')[0]}&id=${post.cover.video?.split('-')[1]?.split('_')[1]}&hash=d46c7611ec96988b`
 								)
-								.replace('-' + post.cover.video?.split('-')[1], '')}></iframe>
+								.replace('-' + post.cover.video?.split('-')[1], '')}
+						></iframe>
 					{:else if post.cover.video.includes('https://vk.com/video_ext.php')}
 						<iframe
 							title=""
@@ -114,7 +122,8 @@
 							allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
 							class="embed-responsive-item"
 							style={!post.content ? 'border-radius: 0 0 .4rem .4rem' : ''}
-							src={post.cover.video}></iframe>
+							src={post.cover.video}
+						></iframe>
 					{:else if post.cover.video.includes('https://rutube.ru/video')}
 						<iframe
 							title=""
@@ -125,15 +134,16 @@
 							src={post.cover.video.replace(
 								'https://rutube.ru/video/',
 								'https://rutube.ru/play/embed/'
-							)}></iframe>
+							)}
+						></iframe>
 					{/if}
 				</div>
 			{:else if post.cover && post.cover.image}
 				<div
 					class="img-fluid rounded-end h-100"
 					style="background-image: url({post.cover.image});
-					 background-repeat: no-repeat; background-position: center; background-size: cover; min-height:12em;">
-				</div>
+					 background-repeat: no-repeat; background-position: center; background-size: cover; min-height:12em;"
+				></div>
 			{/if}
 		</div>
 	</div>

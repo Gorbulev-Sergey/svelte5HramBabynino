@@ -1,5 +1,5 @@
-import type { IContacts } from '$lib/models/Contacts';
-import { db } from '$lib/settings/firebase';
+import type { IContacts } from '#lib/models/Contacts.ts';
+import { db } from '#lib/settings/firebase.js';
 import { get, ref } from 'firebase/database';
 
 export async function load({ fetch }) {

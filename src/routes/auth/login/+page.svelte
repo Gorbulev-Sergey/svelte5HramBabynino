@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { auth, db } from '$lib/settings/firebase';
+	import { auth, db } from '#lib/settings/firebase';
 	import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup } from 'firebase/auth';
 	import { onValue, ref } from 'firebase/database';
 
@@ -16,8 +16,8 @@
 			credential.password.trim() !== '' &&
 			credential.password.length > 3
 		) {
-			signInWithEmailAndPassword(auth, credential.email, credential.password).then(r => {
-				onValue(ref(db, '/admins'), s => {
+			signInWithEmailAndPassword(auth, credential.email, credential.password).then((r) => {
+				onValue(ref(db, '/admins'), (s) => {
 					if (s.exists() && auth.currentUser) {
 						if (s.hasChild(auth.currentUser?.uid)) goto('/admin/posts');
 						else goto('/');
@@ -43,7 +43,7 @@
 			<b class="text-uppercase">Вход для администраторов сайта</b>
 		</div>
 
-		<div class="text-danger small">{@html errorMessage}</div>
+		<div class="fg-danger small">{@html errorMessage}</div>
 
 		<div class="d-flex flex-column gap-2">
 			<div class="d-flex justify-content-evenly">
@@ -51,20 +51,23 @@
 					class="btn btn-dark text-light w-100"
 					onclick={async () => {
 						await signInWithPopup(auth, new GoogleAuthProvider())
-							.then(result => {
+							.then((result) => {
 								const credential = GoogleAuthProvider.credentialFromResult(result);
 								const token = credential?.accessToken;
 								const user = result.user;
 								goto('/');
 							})
-							.catch(error => {
+							.catch((error) => {
 								const errorCode = error.code;
 								const errorMessage = error.message;
 								const email = error.customData.email;
 								const credential = GoogleAuthProvider.credentialFromError(error);
 								console.log(error);
 							});
-					}}>Войти через <b>Google</b></button>
+					}}
+				>
+					Войти через <b>Google</b>
+				</button>
 			</div>
 			<div class="d-flex align-items-center gap-2">
 				<hr class="flex-grow-1" />
@@ -79,10 +82,11 @@
 					class="form-control"
 					type="password"
 					placeholder="пароль"
-					bind:value={credential.password} />
+					bind:value={credential.password}
+				/>
 			</div>
 			<div class="d-flex gap-1 justify-content-between align-items-center">
-				<button class="btn btn-light text-dark" onclick={() => goto('/')}>Отмена</button>
+				<button class="btn text-dark" onclick={() => goto('/')}>Отмена</button>
 				<button class="btn btn-dark text-light" onclick={() => login()}>Войти</button>
 			</div>
 		</div>

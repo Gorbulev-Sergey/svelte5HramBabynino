@@ -14,17 +14,18 @@
 		titlePressed = 'кнопка',
 		pressed = $bindable(false),
 		onPressed = () => {},
-		classNoPressed = 'btn-dark',
-		classPressed = 'btn-dark',
+		classNoPressed = '',
+		classPressed = 'btn-solid theme-inverse',
 		_class = ''
 	}: IProps = $props();
 </script>
 
 <button
-	class="btn {pressed ? classPressed : classNoPressed} {_class}"
+	class="btn btn-xs rounded-3 {pressed ? classPressed : classNoPressed} {_class}"
 	onclick={() => {
 		pressed = !pressed;
 		onPressed();
-	}}>
+	}}
+>
 	{pressed ? titlePressed : titleNoPressed}
 </button>

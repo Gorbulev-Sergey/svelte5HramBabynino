@@ -1,34 +1,42 @@
 {
 	"name": "svelte5hrambabynino",
-	"version": "1.1.0",
+	"version": "1.2.0",
+	"private": true,
 	"type": "module",
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
+	},
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
+		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-		"format": "prettier --write .",
-		"lint": "prettier --check ."
+		"lint": "prettier --check .",
+		"format": "prettier --write ."
 	},
 	"devDependencies": {
-		"@sveltejs/adapter-auto": "^7.0.0",
-		"@sveltejs/adapter-cloudflare": "^7.2.9",
-		"@sveltejs/adapter-node": "^5.5.7",
-		"@sveltejs/adapter-vercel": "^6.3.0",
-		"@sveltejs/kit": "^2.50.0",
-		"@sveltejs/vite-plugin-svelte": "^6.2.4",
-		"prettier": "^3.8.1",
-		"prettier-plugin-svelte": "^3.4.1",
-		"svelte": "^5.48.0",
-		"svelte-check": "^4.3.5",
-		"typescript": "^5.9.3",
-		"vite": "^7.3.1"
+		"@sveltejs/adapter-auto": "^8.0.1",
+		"@sveltejs/adapter-node": "^6.0.8",
+		"@sveltejs/kit": "^3.2.0",
+		"@sveltejs/vite-plugin-svelte": "^7.3.1",
+		"prettier": "^3.10.1",
+		"prettier-plugin-svelte": "^4.1.1",
+		"svelte": "^5.57.3",
+		"svelte-check": "^4.7.8",
+		"typescript": "^6.0.3",
+		"vite": "^8.3.8"
 	},
 	"dependencies": {
-		"@fortawesome/fontawesome-free": "^7.1.0",
-		"bootstrap": "^5.3.8",
-		"firebase": "^12.8.0",
-		"swiper": "^14.3.0"
+		"@fortawesome/fontawesome-free": "^7.3.1",
+		"@gorbulevsv/toaster": "^0.0.13",
+		"bootstrap": "^6.0.0-alpha.2",
+		"bootstrap-icons": "^1.13.2",
+		"firebase": "^13.5.1",
+		"firebase-admin": "^14.7.0",
+		"swiper": "^14.5.0",
+		"valibot": "^1.6.0"
 	}
 }

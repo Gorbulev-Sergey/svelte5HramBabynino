@@ -1,6 +1,6 @@
-import { Cover, type ICover } from '$lib/models/Cover';
-import type { ITag } from '$lib/models/Tag';
-import type { IComment } from '$lib/models/Comment';
+import { Cover, type ICover } from '#lib/models/Cover';
+import type { ITag } from '#lib/models/Tag';
+import type { IComment } from '#lib/models/Comment';
 import { Colors } from './Colors';
 
 export interface IPost {

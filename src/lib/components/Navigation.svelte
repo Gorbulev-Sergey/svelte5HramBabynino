@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
-	import Large from '$lib/components/Breakpoint/Large.svelte';
-	import Smalle from '$lib/components/Breakpoint/Small.svelte';
-	import IsAuth from '$lib/components/IsAuth.svelte';
+	import { goto, refreshAll } from '$app/navigation';
+	import Large from '#lib/components/Breakpoint/Large.svelte';
+	import Smalle from '#lib/components/Breakpoint/Small.svelte';
+	import IsAuth from '#lib/components/IsAuth.svelte';
 	import { onMount, type Snippet } from 'svelte';
-	import { SETTINGS } from '$lib/settings/settings.svelte';
+	import { SETTINGS } from '#lib/settings/settings.svelte';
 	import { page } from '$app/state';
 
 	interface IProps {
@@ -40,7 +40,7 @@
 		if (localStorage.getItem('SETTINGS.theme.isSystem') == 'true') {
 			SETTINGS.theme.isSystem = true;
 			// Устанавливаем прослушиватель на изменение темы в системе
-			window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+			window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
 				if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
 					SETTINGS.theme.theme = 'dark';
 				} else {
@@ -55,69 +55,91 @@
 </script>
 
 <div id="top"></div>
-<nav class="sticky-top bg-light text-dark no-print py-2">
+<nav class="sticky-top bg-body text-dark no-print py-2">
 	<Smalle>
 		<div class="container-fluid d-flex justify-content-between align-items-center dropdown px-0">
 			<div class="flex-grow-1 d-flex justify-content-between align-items-center">
 				<button
-					class="btn btn-light text-dark border-0"
+					class="btn text-dark border-0"
 					style="background-color: {color}; font-size:.9em"
-					onclick={() => goto(routesLeft[0].url)}>
+					onclick={() => goto(routesLeft[0].url)}
+				>
 					{@html title}
 				</button>
 				<div class="dropdown rounded">
 					<!-- svelte-ignore a11y_consider_explicit_label -->
 					<button
-						class="btn btn-light bg-light text-dark bg-transparent border-0"
+						class="btn bg-light text-dark bg-transparent border-0"
 						data-bs-toggle="dropdown"
-						title="тема оформления"><i class="fa-regular fa-sun" /></button>
+						title="тема оформления"
+					>
+						<i class="fa-regular fa-sun"></i>
+					</button>
 					<ul
-						class="dropdown-menu dropdown-menu-end border-0 rounded w-100 bg-light text-dark shadow-sm py-1">
+						class="dropdown-menu dropdown-menu-end border-0 rounded-3 w-100 bg-light text-dark shadow-sm py-1"
+					>
 						<button
-							class="btn btn-light {!SETTINGS.theme.isSystem && SETTINGS.theme.theme == 'light'
-								? 'text-danger'
+							class="btn {!SETTINGS.theme.isSystem && SETTINGS.theme.theme == 'light'
+								? 'fg-danger'
 								: ' text-dark'} w-100 text-start rounded-0 ps-3"
-							onclick={async () => changeTheme('light', false)}>Светлая тема</button>
+							onclick={async () => changeTheme('light', false)}
+						>
+							Светлая тема
+						</button>
 						<button
-							class="btn btn-light {!SETTINGS.theme.isSystem && SETTINGS.theme.theme == 'dark'
-								? 'text-danger'
+							class="btn {!SETTINGS.theme.isSystem && SETTINGS.theme.theme == 'dark'
+								? 'fg-danger'
 								: ' text-dark'} w-100 text-start rounded-0 ps-3"
-							onclick={async () => changeTheme('dark', false)}>Тёмная тема</button>
+							onclick={async () => changeTheme('dark', false)}
+						>
+							Тёмная тема
+						</button>
 						<button
-							class="btn btn-light {SETTINGS.theme.isSystem
-								? 'text-danger'
+							class="btn {SETTINGS.theme.isSystem
+								? 'fg-danger'
 								: ' text-dark'} w-100 text-start rounded-0 ps-3"
-							onclick={async () => changeTheme('', true)}>Как в системе</button>
+							onclick={async () => changeTheme('', true)}
+						>
+							Как в системе
+						</button>
 					</ul>
 				</div>
 			</div>
 			<!-- svelte-ignore a11y_consider_explicit_label -->
 			<button
-				class="btn btn-light text-dark bg-transparent border-0 text-uppercase"
-				data-bs-toggle="dropdown"><i class="fa-solid fa-bars"></i></button>
+				class="btn text-dark bg-transparent border-0 text-uppercase"
+				data-bs-toggle="dropdown"
+			>
+				<i class="fa-solid fa-bars"></i>
+			</button>
 
 			<div
 				class="dropdown-menu border-0 rounded-0 w-100 bg-light text-dark shadow-sm"
-				style="margin:2em;">
+				style="margin:2em;"
+			>
 				{#each routesLeft as item}
 					<div class="bg-light text-dark">
 						<a
-							class="btn btn-light text-dark w-100 text-start rounded-0 ps-3 {decodeURI(
+							class="btn text-dark w-100 text-start rounded-0 ps-3 {decodeURI(
 								page.url.pathname
 							).indexOf(item.url) >= 0
 								? 'fw-bold'
 								: ''}"
-							href={item.url}>{item.title}</a>
+							href={item.url}
+						>
+							{item.title}
+						</a>
 					</div>
 				{/each}
 				<IsAuth>
 					{#each routesRight as item}
 						<div class="bg-light text-dark">
 							<button
-								class="btn btn-light bg-transparent text-dark w-100 text-start rounded-0 ps-3"
+								class="btn bg-transparent text-dark w-100 text-start rounded-0 ps-3"
 								onclick={async () => {
 									goto(item.url);
-								}}>
+								}}
+							>
 								<b class="text-uppercase">
 									{item.title}
 								</b>
@@ -133,20 +155,23 @@
 			<div class="container-fluid d-flex justify-content-between align-items-center">
 				<div class="flex-grow-1 d-flex flex-wrap justify-content-between align-items-center">
 					<button
-						class="btn btn-light text-dark border-0 text-start me-3 rounded-1"
+						class="btn text-dark border-0 text-start me-3 rounded-3"
 						style="background-color: {color}"
 						onclick={() => goto(routesLeft[0].url)}
-						><div class="text-nowrap">{@html title}</div></button>
+					>
+						<div class="text-nowrap">{@html title}</div>
+					</button>
 					<div>
 						{#each routesLeft as item}
 							<a
-								class="btn btn-light bg-light text-dark bg-transparent border-0 me-1 {decodeURI(
+								class="btn btn-sm rounded-3 text-uppercase bg-body border-0 {decodeURI(
 									page.url.pathname
 								).indexOf(item.url) >= 0
 									? 'fw-bold'
 									: ''}"
 								href={item.url}
-								>{item.title}
+							>
+								{item.title}
 							</a>
 						{/each}
 					</div>
@@ -154,33 +179,45 @@
 				<IsAuth>
 					<div>
 						{#each routesRight as item}
-							<a class="btn btn-dark text-light border-0 me-1" href={item.url}>{item.title}</a>
+							<a class="btn btn-sm rounded-3 border-0 me-1 text-uppercase" href={item.url}>
+								{item.title}
+							</a>
 						{/each}
 					</div>
 				</IsAuth>
-				<div class="dropdown-center rounded">
-					<!-- svelte-ignore a11y_consider_explicit_label -->
+
+				<button
+					class="btn btn-sm bg-1 rounded-3 border-0"
+					title="тема оформления"
+					data-bs-toggle="menu"
+				>
+					<i class="fa-regular fa-sun"></i>
+				</button>
+				<div class="menu border-0 shadow-sm rounded-3">
 					<button
-						class="btn btn-light bg-light text-dark bg-transparent border-0"
-						data-bs-toggle="dropdown"
-						title="тема оформления"><i class="fa-regular fa-sun"></i></button>
-					<ul class="dropdown-menu border-0 rounded w-100 bg-light text-dark shadow-sm py-1">
-						<button
-							class="btn btn-light {!SETTINGS.theme.isSystem && SETTINGS.theme.theme == 'light'
-								? 'text-danger'
-								: ' text-dark'} w-100 text-start rounded-0 ps-3"
-							onclick={async () => changeTheme('light', false)}>Светлая тема</button>
-						<button
-							class="btn btn-light {!SETTINGS.theme.isSystem && SETTINGS.theme.theme == 'dark'
-								? 'text-danger'
-								: ' text-dark'} w-100 text-start rounded-0 ps-3"
-							onclick={async () => changeTheme('dark', false)}>Тёмная тема</button>
-						<button
-							class="btn btn-light {SETTINGS.theme.isSystem
-								? 'text-danger'
-								: ' text-dark'} w-100 text-start rounded-0 ps-3"
-							onclick={async () => changeTheme('', true)}>Как в системе</button>
-					</ul>
+						class="menu-item rounded-3 {!SETTINGS.theme.isSystem && SETTINGS.theme.theme == 'light'
+							? 'fg-danger'
+							: ' text-dark'} w-100 text-start rounded-0 ps-3"
+						onclick={async () => changeTheme('light', false)}
+					>
+						Светлая тема
+					</button>
+					<button
+						class="menu-item rounded-3 {!SETTINGS.theme.isSystem && SETTINGS.theme.theme == 'dark'
+							? 'fg-danger'
+							: ' text-dark'} w-100 text-start rounded-0 ps-3"
+						onclick={async () => changeTheme('dark', false)}
+					>
+						Тёмная тема
+					</button>
+					<button
+						class="menu-item rounded-3 {SETTINGS.theme.isSystem
+							? 'fg-danger'
+							: ' text-dark'} w-100 text-start rounded-0 ps-3"
+						onclick={async () => changeTheme('', true)}
+					>
+						Как в системе
+					</button>
 				</div>
 			</div>
 		</div>

@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { Tag, type ITag } from '$lib/models/Tag';
+	import { Tag, type ITag } from '#lib/models/Tag.ts';
 
 	interface IProps {
 		title: string;
 		tags: ITag[];
 		selected: ITag;
 		_class?: string;
-		onSelect: () => void;
+		onSelect?: () => void;
 	}
 
 	let {
@@ -14,32 +14,28 @@
 		tags = [],
 		selected = $bindable(Tag()),
 		_class = '',
-		onSelect = () => {}
+		onSelect
 	}: IProps = $props();
 </script>
 
-<div class="btn-group btn-group-sm small {_class}">
-	<div
-		class="bg-dark text-light px-2 py-0 rounded-start align-content-center"
-		style="cursor:default;">
+<div class="d-flex {_class}">
+	<div class="bg-1 px-3 py-0 rounded-start-3 align-content-center small" style="cursor:default;">
 		{title}
 	</div>
-	<button
-		title=""
-		class="btn btn-sm btn-secondary text-light rounded-end"
-		data-bs-toggle="dropdown">
+	<button title="" class="btn btn-sm border-0 rounded-0 rounded-end-3" data-bs-toggle="menu">
 		<i class="fa-solid fa-circle-plus"></i>
 	</button>
-	<ul class="dropdown-menu overflow-y-scroll" style="max-height: 75vh;">
+	<div class="menu rounded-3 border-0 overflow-y-scroll" style="max-height: 75vh;">
 		{#each [...tags].sort((a, b) => a.name.localeCompare(b.name)) as item}
-			<li>
-				<button
-					class="dropdown-item"
-					onclick={() => {
-						selected = item;
-						onSelect();
-					}}>{item.name}</button>
-			</li>
+			<button
+				class="menu-item rounded-3"
+				onclick={() => {
+					selected = item;
+					onSelect?.();
+				}}
+			>
+				{item.name}
+			</button>
 		{/each}
-	</ul>
+	</div>
 </div>

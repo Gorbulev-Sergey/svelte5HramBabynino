@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SETTINGS } from '$lib/settings/settings.svelte';
+	import { SETTINGS } from '#lib/settings/settings.svelte';
 
 	$effect(() => {
 		const interval = setInterval(() => {
@@ -21,10 +21,11 @@
 				</div>
 				<button
 					aria-label=""
-					class="btn btn-sm bg-transparent text-primary-emphasis sticky-top"
+					class="btn btn-sm bg-transparent fg-primary-emphasis sticky-top"
 					onclick={() => {
 						SETTINGS.alerts.splice(i, 1);
-					}}>
+					}}
+				>
 					<i class="fa-solid fa-xmark"></i>
 				</button>
 			</div>

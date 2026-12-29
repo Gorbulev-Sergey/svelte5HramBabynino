@@ -19,28 +19,35 @@
 	}: IProps = $props();
 </script>
 
-<div class="d-flex align-items-center">
-	<div class="p-2 text-dark">{title}</div>
-	<div class="d-flex align-items-center rounded border border-light gap-1">
+<div class="d-flex align-items-center gap-0 small">
+	<div class="px-2">{title}</div>
+	<div class="d-flex rounded-3">
 		<button
 			aria-label=""
-			class="btn btn-dark text-light"
+			class="btn btn-xs rounded-0 rounded-start-3"
 			onclick={() => {
 				value > min ? value-- : value;
 				onDown();
-			}}><i class="fa-solid fa-angle-left"></i></button>
+			}}
+		>
+			<i class="fa-solid fa-angle-left"></i>
+		</button>
 		<input
-			class="form-control border-0 text-center px-1 no-buttons bg-white text-dark"
+			class="form-control form-control-sm rounded-0 border-0 text-center px-1 py-0 no-buttons"
 			{style}
 			type="number"
-			bind:value />
+			bind:value
+		/>
 		<button
 			aria-label=""
-			class="btn btn-dark text-light"
+			class="btn btn-xs rounded-0 rounded-end-3"
 			onclick={() => {
 				value < max ? value++ : value;
 				onUp();
-			}}><i class="fa-solid fa-angle-right"></i></button>
+			}}
+		>
+			<i class="fa-solid fa-angle-right"></i>
+		</button>
 	</div>
 </div>
 

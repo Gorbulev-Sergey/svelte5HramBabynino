@@ -1,5 +1,5 @@
-import type { IAlbum } from '$lib/models/photos/Album.js';
-import { db } from '$lib/settings/firebase';
+import type { IAlbum } from '#lib/models/photos/Album.js';
+import { db } from '#lib/settings/firebase';
 import { get, ref } from 'firebase/database';
 
 export async function load({ fetch, params }) {

@@ -2,7 +2,7 @@
 	class Props {
 		text?: string = '';
 		title?: string = '';
-		classFontAwesome?: string;
+		iconClass?: string;
 		checked?: boolean | null;
 		_class?: string;
 		onChange? = () => {};
@@ -11,26 +11,25 @@
 	let {
 		text,
 		title,
-		classFontAwesome,
+		iconClass,
 		checked = $bindable(),
-		_class,
+		_class = 'btn btn-xs rounded-3',
 		onChange = () => {}
 	}: Props = $props();
 </script>
 
-<!-- svelte-ignore a11y_click_events_have_key_events -->
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div
-	{title}
-	class="d-flex align-items-center {_class}"
-	style="cursor:pointer;"
+<button
+	title=""
+	class={_class}
 	onclick={() => {
 		checked = !checked;
 		onChange();
-	}}>
-	<i class="{classFontAwesome} {!checked ? 'text-secondary text-opacity-25' : ''}"></i>
-
-	{#if text}
-		<small class="pb-1">{text}</small>
-	{/if}
-</div>
+	}}
+>
+	<div class="d-flex align-items-center gap-1">
+		<i class="{iconClass} {!checked ? 'fg-3' : ''}"></i>
+		{#if text}
+			<div class="">{text}</div>
+		{/if}
+	</div>
+</button>

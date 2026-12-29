@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
-	import { Post, type IPost } from '$lib/models/Post';
+	import { Post, type IPost } from '#lib/models/Post';
 	import type { Snippet } from 'svelte';
 	import { slide } from 'svelte/transition';
+	import { page } from '$app/state';
 
 	interface Props {
 		uid?: string;
@@ -26,10 +26,11 @@
 
 	let postColors = $derived(
 		post.inverted
-			? 'bg-dark text-light p-2'
+			? // ? 'theme-inverse theme-contrast p-2'
+				'theme-inverse theme-contrast p-2'
 			: post.background
-				? `bg-${post.background} bg-opacity-25 text-dark p-2`
-				: 'bg-light bg-opacity-50 text-dark'
+				? `bg-${post.background} bg-opacity-30 p-2`
+				: 'bg-body bg-opacity-50'
 	);
 
 	let isTagMenuShow = $state(false);
@@ -37,11 +38,12 @@
 
 <div transition:slide class="col" id={uid ? uid : ''}>
 	<div
-		class="d-flex flex-column gap-2 rounded rounded-1 {postColors} {post.isHeightAuto == true ||
+		class="d-flex flex-column gap-2 rounded-3 {postColors} {post.isHeightAuto == true ||
 		post.isHeightAuto == null
 			? 'h-100'
 			: ''} {_class}"
-		{style}>
+		{style}
+	>
 		<div class="flex-grow-1 d-flex flex-column gap-1">
 			<div class="d-flex flex-column justify-content-between gap-2 ps-1">
 				<div class="d-flex align-items-center justify-content-between">
@@ -51,7 +53,7 @@
 								<i class="fa-solid fa-thumbtack" style="transform: rotate(45deg);"></i>
 							</small>
 						{/if}
-						<div class="small text-danger text-nowrap">
+						<div class="small fg-danger text-nowrap">
 							{new Date(post.created).toLocaleDateString('ru-ru', {
 								day: 'numeric',
 								month: 'long',
@@ -60,50 +62,39 @@
 						</div>
 						<div>{@render subtitle?.()}</div>
 					</div>
-					<div class="my-dropdown z-1 text-nowrap">
-						<div class="my-dropdown-main-btn bottom-100">
-							<div class="align-items-center gap-1" title="Хэштеги">
-								{#each new Array(3) as _, i}
-									<button
-										style="font-size: .7em; right:{i / 8}rem; z-index: {-i}"
-										class="badge p-1 me-1 position-absolute border {!post.inverted
-											? 'bg-light text-dark'
-											: 'bg-dark text-light'} text-decoration-none p-1"
-										onclick={() => {}}>#{post.tags.length}</button>
-								{/each}
-							</div>
-						</div>
-						<div
-							class="my-dropdown-content py-1 me-1 rounded rounded-1 border bg-light"
-							style="margin-top: 1.3rem;">
-							{#each post.tags as tag, i}
-								<button
-									class="btn btn-sm btn-light text-dark rounded-0 border-0 text-start"
-									onclick={() => {
-										goto(`/posts/${tag.name}`);
-									}}>#{tag.name}</button>
-							{/each}
-						</div>
+
+					<button
+						class="btn btn-xs border-0 p-1 rounded-3"
+						data-bs-toggle="menu"
+						data-bs-placement="bottom-end"
+					>
+						#{post.tags.length}
+					</button>
+					<div class="menu border-0 shadow-sm rounded-3">
+						{#each post.tags as tag, i}
+							<a class="menu-item rounded-3" href="/posts/{tag.name}">
+								#{tag.name}
+							</a>
+						{/each}
 					</div>
 				</div>
 			</div>
 
 			{#if children}
-				<div class="mb-2">
-					<!--style="margin-left: -.25em; margin-right:-.5em" -->
+				<div class="">
 					{@render children?.()}
 				</div>
 			{/if}
 
 			{#if post.cover && post.cover.video}
-				<div class="ratio ratio-21x9" style="min-height:12em;">
+				<div class="">
 					{#if post.cover.video.includes('https://youtu.be')}
 						<!-- svelte-ignore a11y_missing_attribute -->
 						<iframe
 							frameborder="0"
 							allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope"
 							allowfullscreen
-							class="embed-responsive-item rounded rounded-1"
+							class="rounded-3 w-100 ratio-21x9"
 							src={post.cover.video.replace('https://youtu.be', 'https://youtube.com/embed')}
 						></iframe>
 					{:else if post.cover.video.includes('https://vkvideo.ru/video')}
@@ -111,46 +102,49 @@
 							title=""
 							frameborder="0"
 							allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-							class="embed-responsive-item rounded rounded-1"
+							class="rounded-3 w-100 ratio-21x9"
 							src={post.cover.video
 								.replace(
 									'https://vkvideo.ru/video',
 									`https://vkvideo.ru/video_ext.php?oid=-${post.cover.video?.split('-')[1]?.split('_')[0]}&id=${post.cover.video?.split('-')[1]?.split('_')[1]}`
 								)
-								.replace('-' + post.cover.video?.split('-')[1], '')}></iframe>
+								.replace('-' + post.cover.video?.split('-')[1], '')}
+						></iframe>
 					{:else if post.cover.video.includes('https://vk.com/video_ext.php')}
 						<iframe
 							title=""
 							frameborder="0"
 							allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-							class="embed-responsive-item rounded rounded-1"
-							src={post.cover.video}></iframe>
+							class="rounded-3 w-100 ratio-21x9"
+							src={post.cover.video}
+						></iframe>
 					{:else if post.cover.video.includes('https://rutube.ru/video')}
 						<!-- svelte-ignore a11y_missing_attribute -->
 						<iframe
 							frameBorder="0"
 							allow="clipboard-write; autoplay"
 							allowFullScreen
-							class="embed-responsive-item rounded rounded-1"
+							class="rounded-3 w-100 ratio-21x9"
 							src={post.cover.video.replace(
 								'https://rutube.ru/video/',
 								'https://rutube.ru/play/embed/'
-							)}></iframe>
+							)}
+						></iframe>
 					{/if}
 				</div>
 			{:else if post.cover && post.cover?.image}
 				{#if !post.isImageHeightFull}
 					<div
-						class="img-fluid rounded"
+						class="img-fluid rounded-3"
 						style="background-image: url({post.cover?.image});
-					 background-repeat: no-repeat; background-position: center; background-size: cover; min-height:12em ;					 ">
-					</div>
+					 background-repeat: no-repeat; background-position: center; background-size: cover; min-height:12em ;					 "
+					></div>
 				{:else}
-					<img class="img-fluid rounded" src={post.cover?.image} alt="" />
+					<img class="img-fluid rounded-3" src={post.cover?.image} alt="" />
 				{/if}
 			{/if}
 
-			<div class="d-flex flex-column gap-0 px-1 pt-1">
+			<div class="d-flex flex-column gap-0 px-1">
 				<div class="d-flex align-self-center justify-content-between w-100">
 					<b class="text-uppercase">{@html post.title}</b>
 				</div>
@@ -164,10 +158,13 @@
 				{#if post.content}
 					<div class="d-flex align-items-center my-1">
 						<button
-							class="btn btn-sm {!post.inverted ? 'btn-dark text-light' : 'btn-light text-dark'}"
+							class="btn btn-sm rounded-3"
 							onclick={() => {
-								if (uid) goto(`/posts/details/${uid}?returnUrl=${$page.url.pathname}`);
-							}}>Подробнее...</button>
+								if (uid) goto(`/posts/details/${uid}?returnUrl=${page.url.pathname}`);
+							}}
+						>
+							Подробнее...
+						</button>
 					</div>
 				{/if}
 			</div>

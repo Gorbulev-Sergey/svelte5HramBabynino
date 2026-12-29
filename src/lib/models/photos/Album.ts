@@ -1,4 +1,4 @@
-import type { IPhoto } from '$lib/models/photos/Photo';
+import type { IPhoto } from '#lib/models/photos/Photo';
 
 export interface IAlbum {
 	title: string;

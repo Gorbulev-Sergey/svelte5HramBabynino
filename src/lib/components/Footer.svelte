@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import IsAuth from '$lib/components/IsAuth.svelte';
-	import { auth } from '$lib/settings/firebase';
-	//import max from '$lib/assets/max.svg';
+	import IsAuth from '#lib/components/IsAuth.svelte';
+	import { auth } from '#lib/settings/firebase';
+	//import max from '#lib/assets/max.svg';
 </script>
 
-<footer class="no-print bg-white text-dark p-3 pt-4">
+<footer class="no-print bg-1 p-3 pt-4">
 	<div class="container flex-grow-1 d-flex flex-column align-items-center flex-wrap row-gap-1">
 		<div class="flex-grow-1 d-flex flex-wrap align-items-center justify-content-center gap-1">
 			<b class="mb-0">Контакты для связи:</b>
@@ -17,12 +17,17 @@
 						href="https://max.ru/101623517"
 						target="_blank"
 						style="width: 1.7em; height: 1.7em;"
-						title="Max"><img src={'/max.svg'} alt="" /></a>
+						title="Max"
+					>
+						<img src={'/max.svg'} alt="" />
+					</a>
 					<a
 						class="badge bg-dark text-light text-decoration-none"
 						href="tel:89208768928"
-						target="_blank">+79208768928</a
-					>,
+						target="_blank"
+					>
+						+79208768928
+					</a>,
 				</div>
 			</div>
 
@@ -34,11 +39,17 @@
 						href="https://max.ru/44254244"
 						target="_blank"
 						style="width: 1.7em; height: 1.7em;"
-						title="Max"><img src={'/max.svg'} alt="" /></a>
+						title="Max"
+					>
+						<img src={'/max.svg'} alt="" />
+					</a>
 					<a
 						class="badge bg-dark text-light text-decoration-none"
 						href="tel:89105163686"
-						target="_blank">+79105163686</a>
+						target="_blank"
+					>
+						+79105163686
+					</a>
 				</div>
 			</div>
 		</div>
@@ -52,7 +63,8 @@
 				title="Вход для администраторов"
 				onclick={() => {
 					goto('/auth/login');
-				}}></i>
+				}}
+			></i>
 		{/snippet}
 
 		<b class="text-center">
@@ -67,7 +79,8 @@
 						onclick={() => {
 							auth.signOut();
 							goto('/');
-						}}></i>
+						}}
+					></i>
 				</IsAuth>
 				Калужская область, посёлок Бабынино, храм "Вознесения Господня", {new Date().getFullYear()} год
 			</div>
@@ -75,13 +88,14 @@
 		<div>
 			<a
 				href="https://tips.tips/000469265"
-				class="btn btn-dark border-0 text-light mt-1"
-				target="_blank">Поддержать наш храм</a>
+				class="btn-solid theme-inverse rounded-3 mt-1"
+				target="_blank"
+			>
+				Поддержать наш храм
+			</a>
 		</div>
 
-		<a
-			class="btn btn-sm btn-dark bg-dark bg-opacity-10 text-dark border-0 mt-2 mb-1 px-3 py-2"
-			href="#top">
+		<a class="btn btn-sm rounded-3 mt-2 mb-1 px-3 py-2" href="#top">
 			<div class="d-flex flex-column align-items-center justify-content-center text-center">
 				<i class="fa-solid fa-chevron-up"></i>
 				<div>Наверх</div>
