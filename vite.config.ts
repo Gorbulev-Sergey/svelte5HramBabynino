@@ -1,6 +1,6 @@
 import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
-import { build, defineConfig } from 'vite';
+import { defineConfig } from 'vite';
 
 export default defineConfig({
 	plugins: [
