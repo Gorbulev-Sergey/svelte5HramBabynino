@@ -38,7 +38,7 @@
 		<BreadCrumb
 			routes={[
 				{ title: 'Публикации', url: '/' },
-				{ title: tag, url: `posts/${tag}` }
+				{ title: tag, url: `${tag}` }
 			]} />
 	{/snippet}
 	{#snippet sub()}
