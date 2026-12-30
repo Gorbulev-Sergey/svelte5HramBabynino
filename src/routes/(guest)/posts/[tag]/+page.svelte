@@ -13,14 +13,14 @@
 	let { data } = $props();
 	let tag = $derived(page.params.tag ?? 'главное');
 	let tags = $derived(data.tags);
-	let currentTag = $derived(tags.find((t) => t.name === tag));
+	let currentTag = $derived(tags.find(t => t.name === tag));
 	let currentBanner = $derived(
-		data.banners.at(tags.findIndex((t) => t.name === currentTag?.name)) || data.banners.at(0)
+		data.banners.at(tags.findIndex(t => t.name === currentTag?.name)) || data.banners.at(0)
 	);
-	let posts = $derived(data.posts.filter((v) => v[1].published));
+	let posts = $derived(data.posts.filter(v => v[1].published));
 	let postsByTag = $derived(
 		posts
-			.filter(([k, v]) => v.tags?.some((t) => t.name == page.params.tag))
+			.filter(([k, v]) => v.tags?.some(t => t.name == page.params.tag))
 			.sort(([k1, v1], [k2, v2]) => new Date(v2.created).getTime() - new Date(v1.created).getTime())
 	);
 	let pinnedPosts = $derived(postsByTag.filter(([k, v]) => v.pinned));
@@ -28,7 +28,7 @@
 
 	let notPinnedPostsForShow = $derived(notPinnedPosts.slice(0, SETTINGS.posts.showedPosts[tag]));
 	let title = $derived(
-		data.tags.find((t) => t.name.toLocaleLowerCase() == page.params.tag)?.description
+		data.tags.find(t => t.name.toLocaleLowerCase() == page.params.tag)?.description
 	);
 	let keywords = $derived(`бабынино, храм, храм бабынино, ${title}`);
 </script>
@@ -39,8 +39,7 @@
 			routes={[
 				{ title: 'Публикации', url: '/' },
 				{ title: tag, url: `posts/${tag}` }
-			]}
-		/>
+			]} />
 	{/snippet}
 	{#snippet sub()}
 		<div class="d-flex gap-2">
@@ -51,11 +50,10 @@
 			<div class="flex-grow-1 d-flex flex-wrap justify-content-end lg:justify-content-end gap-0">
 				{#each tags as item, i}
 					<a
-						class="badge text-nowrap rounded-3 {'admin/posts/' + item.name === page.params.tag
+						class="badge text-nowrap rounded-3 {item.name === page.params.tag
 							? 'bg-3'
 							: 'bg-transparent'} "
-						href={`/posts/${item.name}`}
-					>
+						href={`/posts/${item.name}`}>
 						#{item.name}
 					</a>
 				{/each}
@@ -71,16 +69,15 @@
 		<div class="mb-5">
 			<!--Для закреплённых-->
 			<div>
-				{#each pinnedPosts.filter((p) => p[1].isHorisontal) as [uid, post], i}
+				{#each pinnedPosts.filter(p => p[1].isHorisontal) as [uid, post], i}
 					<PostHorizontal {uid} {post} />
 				{/each}
 			</div>
 			<!--Для закреплённых-->
 			<div
 				class="row row-cols-1 md:row-cols-2 lg:row-cols-{SETTINGS.posts.columns -
-					0} gx-4 gy-5 flex-row-reverse justify-content-center"
-			>
-				{#each pinnedPosts.filter((p) => !p[1].isHorisontal) as [uid, post], i}
+					0} gx-4 gy-5 flex-row-reverse justify-content-center">
+				{#each pinnedPosts.filter(p => !p[1].isHorisontal) as [uid, post], i}
 					<Post {uid} {post} />
 				{/each}
 			</div>
@@ -89,8 +86,7 @@
 		<!--Для не закреплённых-->
 		<div
 			class="row row-cols-1 md:row-cols-2 lg:row-cols-{SETTINGS.posts
-				.columns} gx-4 gy-5 justify-content-center"
-		>
+				.columns} gx-4 gy-5 justify-content-center">
 			{#each notPinnedPostsForShow as [uid, post], i}
 				<Post {uid} {post} />
 			{/each}
@@ -104,8 +100,7 @@
 						onclick={() => {
 							SETTINGS.posts.showedPosts[tag] =
 								SETTINGS.posts.showedPosts[tag] + SETTINGS.posts.step;
-						}}
-					>
+						}}>
 						Загрузить ещё...
 					</button>
 				</Large>
@@ -115,8 +110,7 @@
 						onclick={() => {
 							SETTINGS.posts.showedPosts[tag] =
 								SETTINGS.posts.showedPosts[tag] + SETTINGS.posts.step;
-						}}
-					>
+						}}>
 						Загрузить ещё...
 					</button>
 				</Small>
