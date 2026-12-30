@@ -11,5 +11,5 @@ Disallow: /auth
 Disallow: /android
 Disallow: /fullscreen
 
-Host: https://hram.babynino.seric.ru
-Sitemap: https://hram.babynino.seric.ru/sitemap.xml
+Host: https://babynino-hram.ru
+Sitemap: https://babynino-hram.ru/sitemap.xml
