@@ -11,8 +11,8 @@ export default defineConfig({
 				experimental: { async: true }
 			},
 			adapter: adapter(),
-			experimental: { remoteFunctions: true },
-			outDir: 'build'
+			experimental: { remoteFunctions: true }
+			// outDir: 'build'
 		})
 	],
 	server: {
