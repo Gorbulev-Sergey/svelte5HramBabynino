@@ -2,6 +2,8 @@ export let isHostEnabled = (request: Request) => {
 	let hostname = new URL(request.url).hostname;
 	return hostname == 'localhost' ||
 		hostname == 'hram-babynino.ru' ||
+		hostname == 'babynino-hram.ru' ||
+		hostname == 'hram.babynino.seric.ru' ||
 		hostname == 'hram-babynino.netlify.app' ||
 		hostname == 'hram-babynino.vercel.app'
 		? true
