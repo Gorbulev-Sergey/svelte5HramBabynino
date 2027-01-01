@@ -1,106 +1,67 @@
 <script lang="ts">
-	import PageTitle from '#lib/components/admin/PageTitle.svelte';
-	import Modal from '#lib/components/Modal.svelte';
-	import { User, type IUser } from '#lib/models/admin/User';
-	import { db } from '#lib/settings/firebase';
-	import { SETTINGS } from '#lib/settings/settings.svelte';
-	import { onValue, ref, remove, set } from 'firebase/database';
-	import { onDestroy, onMount } from 'svelte';
+	import BreadCrumb from '#lib/components/BreadCrumb.svelte';
+	import Dialog from '#lib/components/Dialog.svelte';
+	import MaketAdmin from '#lib/components/Maket/MaketAdmin.svelte';
+	import { changeUserName, getUsers } from '#lib/remote/firebase-admin.remote.js';
+	import { refreshAll } from '$app/navigation';
+	import { toast } from '@gorbulevsv/toaster';
 
-	let users: [String, IUser][] = $state([]);
-	let newUser = $state<IUser>(User());
-	let isCreateUserModalShow = $state(false);
-
-	onMount(async () => {
-		SETTINGS.ADMIN.Header = header;
-		onValue(ref(db, '/users'), (s) => {
-			if (s.exists()) {
-				users = Object.entries(s.val()) as [string, IUser][];
-			}
-		});
+	let users = $derived(await getUsers());
+	let userDialog = $state<{
+		isShowDialogName: boolean;
+		selected: { uid?: string; name: string };
+	}>({
+		isShowDialogName: false,
+		selected: { name: '' }
 	});
+	let { data } = $props();
 </script>
 
-{#snippet header()}
-	<PageTitle title="Пользователи">
-		<button class="btn btn-dark text-light" onclick={() => (isCreateUserModalShow = true)}>
-			Создать
-		</button>
-	</PageTitle>
-{/snippet}
-
-<div class="d-flex flex-column gap-0">
-	{#each users as [uid, user], i}
-		<div
-			class="d-flex align-items-center justify-content-between hover px-2 py-1 {i < users.length - 1
-				? 'border-bottom'
-				: ''} "
-		>
-			<div>
-				<span class="badge bg-dark text-light me-2">{i + 1}</span>
-				<span class="text-dark">
-					<span class="badge bg-light text-dark me-1">email:</span>{user.email},
-					<span class="badge bg-light text-dark me-1">роль:</span>{user.role.name},
-					<span class="badge bg-light text-dark me-1">uid:</span>{user.uid}
-				</span>
-			</div>
-			<div class="d-flex align-items-center gap-1">
-				<button aria-label="" class="btn btn-sm text-dark" title="Редактировать пользователя">
-					<i class="fa-solid fa-pencil"></i>
-				</button>
-				<button
-					aria-label=""
-					class="btn btn-sm"
-					title="Удалить пользователя"
-					onclick={async () => {
-						remove(ref(db, `/users/${uid}`)).then();
-					}}
-				>
-					<i class="fa-solid fa-trash fg-danger"></i>
-				</button>
-			</div>
+<MaketAdmin {data}>
+	{#snippet breadCrumb()}
+		<BreadCrumb routes={[{ title: 'Пользователи', url: 'admin/users' }]} hasStartArrow={false} />
+	{/snippet}
+	{#snippet medium()}
+		<div class="d-flex align-items-center justify-content-end">
+			<button class="btn btn-sm rounded-3 btn-solid theme-inverse">Создать</button>
 		</div>
-	{/each}
-</div>
+	{/snippet}
+</MaketAdmin>
 
-<Modal
-	isModalShow={isCreateUserModalShow}
-	onClose={() => {
-		newUser = User();
+<Dialog
+	title="Изменить имя пользователя"
+	bind:isShow={userDialog.isShowDialogName}
+	onCancel={() => {
+		userDialog.selected = {
+			name: ''
+		};
 	}}
->
-	<h5 class="text-dark">Создать пользователя</h5>
-	<div class="d-flex flex-column gap-1">
-		<input class="form-control" bind:value={newUser.uid} placeholder="uid" />
-		<input class="form-control" bind:value={newUser.email} placeholder="email" />
-		<input class="form-control" bind:value={newUser.role.name} placeholder="название роли" />
-		<div class="d-flex justify-content-end gap-1">
-			<button
-				class="btn text-dark"
-				onclick={() => {
-					newUser = User();
-					isCreateUserModalShow = false;
-				}}
-			>
-				Отмена
-			</button>
-			<button
-				class="btn btn-dark text-light"
-				onclick={async () => {
-					set(ref(db, `users/${newUser.uid}`), newUser).then((v) => {
-						isCreateUserModalShow = false;
-					});
-				}}
-			>
-				Создать
-			</button>
-		</div>
+	onOk={async () => {
+		if (userDialog.selected.uid) {
+			let { status } = await changeUserName({
+				uid: userDialog.selected.uid,
+				name: userDialog.selected.name
+			});
+			if (status === 'ok') {
+				toast({
+					title: 'Сообщение',
+					content: 'Имя успешно изменено!',
+					bg: 'success',
+					opacity: '10'
+				});
+			} else {
+				toast({
+					title: 'Ошибка',
+					content: 'Произошла ошибка!',
+					bg: 'danger',
+					opacity: '10'
+				});
+			}
+			await refreshAll();
+		}
+	}}>
+	<div>
+		<div>Имя:</div>
+		<input class="form-control form-control-sm rounded-3" bind:value={userDialog.selected.name} />
 	</div>
-</Modal>
-
-<style>
-	.hover:hover {
-		background-color: var(--bs-light);
-		cursor: normal;
-	}
-</style>
+</Dialog>

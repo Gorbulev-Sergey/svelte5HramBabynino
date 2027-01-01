@@ -1,8 +1,9 @@
+import { RoleSchema } from '#lib/models/admin/Role.ts';
 import { adminAuth } from '#lib/settings/firebase-admin.ts';
-import { command, getRequestEvent } from '$app/server';
+import { command, getRequestEvent, query } from '$app/server';
 import * as v from 'valibot';
 
-export const logInSession = command(v.string(), async (idToken) => {
+export const logInSession = command(v.string(), async idToken => {
 	const { cookies } = getRequestEvent();
 
 	try {
@@ -30,4 +31,33 @@ export const logOutSession = command(async () => {
 			secure: process.env.NODE_ENV === 'production'
 		});
 	} catch (error) {}
+});
+
+export const getUsers = query(async () => {
+	const listUsersResult = await adminAuth.listUsers(1000); // макс. 1000 за раз
+	return listUsersResult.users.map(user => ({
+		uid: user.uid,
+		email: user.email,
+		name: user.displayName,
+		picture: user.photoURL,
+		customClaims: user.customClaims
+	}));
+});
+
+export const changeUserName = query(v.object({ uid: v.string(), name: v.string() }), async data => {
+	try {
+		await adminAuth.updateUser(data.uid, { displayName: data.name });
+		return { status: 'ok' };
+	} catch (error) {
+		return { status: 'error' };
+	}
+});
+
+export const addRoleToUser = query(v.object({ uid: v.string(), role: RoleSchema }), async data => {
+	try {
+		await adminAuth.setCustomUserClaims(data.uid, { role: data.role });
+		return { status: 'ok' };
+	} catch (error) {
+		return { status: 'error' };
+	}
 });

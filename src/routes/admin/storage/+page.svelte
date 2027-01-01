@@ -1,397 +1,473 @@
 <script lang="ts">
-	import PageTitle from '#lib/components/admin/PageTitle.svelte';
-	import ModalPhoto from '#lib/components/ModalPhoto.svelte';
-	import { storage } from '#lib/settings/firebase';
-	import { SETTINGS } from '#lib/settings/settings.svelte';
+	import BreadCrumb from '#lib/components/BreadCrumb.svelte';
+	import MaketAdmin from '#lib/components/Maket/MaketAdmin.svelte';
 	import {
-		uploadBytes,
-		ref,
-		getDownloadURL,
-		listAll,
-		uploadString,
-		deleteObject,
-		type StorageReference
-	} from 'firebase/storage';
-	import { onMount } from 'svelte';
+		addBucket,
+		addFolder,
+		deleteBucket,
+		deleteFolder,
+		deletePhoto,
+		getBuckets,
+		getFolders,
+		getPhotos,
+		uploadFile
+	} from '#lib/remote/minio.remote.ts';
+	import { toast } from '@gorbulevsv/toaster';
+	import Dialog from '../../../lib/components/Dialog.svelte';
+	import DialogPhoto from '../../../lib/components/DialogPhoto.svelte';
+	import Column from '../../../lib/components/Column.svelte';
+	import Block from '../../../lib/components/Block.svelte';
+	import Subtitle from '../../../lib/components/Subtitle.svelte';
 
-	let tabs = $state({ selectedTab: 0, tab: ['Хранилище фотографий', 'Хранилище документов'] });
-	let folders: StorageReference[] = $state([]);
-	let photos: StorageReference[] = $state([]);
-	let photosForUpload: FileList | undefined = $state();
-	let documents: StorageReference[] = $state([]);
-	let documentsForUpload: FileList | undefined = $state();
+	let buckets = $derived(await getBuckets());
+	let selectedBucket = $derived(buckets?.[0] || '');
+	let folders = $derived(await getFolders(selectedBucket?.name));
+	let selectedFolder = $derived(folders?.[0] || '');
+	let photos = $derived(getPhotos({ bucket: selectedBucket?.name, folder: selectedFolder }));
+	let selectedPhoto = $derived((await photos)?.[0] || {});
 
-	// Корневая папка для фотографий
-	let albumsFolder = '/Photos';
-	let albumsRef: StorageReference = $derived(ref(storage, `${albumsFolder}`));
-	let newFolderName = $state('');
-	let selectedFolder = $state(0);
-	let labelFakeForUploadButton = $state('Добавить новые');
-	let selectedPhoto = $state('');
-	let isSelectedPhotoShow = $state(false);
+	let files = $state<null | FileList>();
+	let inputFiles = $state<HTMLInputElement>();
+	let progress = $state(0);
 
-	// Корневая папка для документов
-	let documentsFolder = '/Documents';
-	let documentsRef: StorageReference = $derived(ref(storage, `${documentsFolder}`));
-
-	let getFolders = () => listAll(albumsRef).then((result) => (folders = result.prefixes));
-	let getPhotos = () => {
-		if (folders.length > 0) {
-			listAll(ref(storage, folders[selectedFolder].fullPath)).then((s) => {
-				photos = s.items.filter((p) => p.name != 'empty');
-			});
-		}
-	};
-	let getDocuments = () => {
-		if (folders.length > 0) {
-			listAll(documentsRef).then((s) => {
-				documents = s.items;
-			});
-		}
-	};
-
-	let downloadImage = async (imageSrc: string, title: string) => {
-		fetch(imageSrc)
-			.then((r) => r.blob())
-			.then((r) => {
-				let link = document.createElement('a');
-				link.href = URL.createObjectURL(r);
-				link.download = title;
-				document.body.appendChild(link);
-				link.click();
-				document.body.removeChild(link);
-			});
-	};
-
-	onMount(async () => {
-		SETTINGS.ADMIN.Header = header;
-		getFolders().then(() => {
-			getPhotos();
-			getDocuments();
-		});
+	let isModalShow = $state({
+		bucket: {
+			add: false,
+			delete: false,
+			download: false,
+			path: 'C:/Users/gorbu/Desktop'
+		},
+		folder: { add: false, delete: false },
+		photo: { add: false, delete: false, fullScreen: false }
 	});
+
+	let newObject = $state({
+		bucket: '',
+		folder: '',
+		photo: ''
+	});
+
+	let { data } = $props();
 </script>
 
-{#snippet header()}
-	<PageTitle title={tabs.tab[tabs.selectedTab]}>
-		<div class="nav d-flex flex-wrap">
-			<a
-				class="flex-grow-1 btn text-dark border-0 rounded-0 rounded-start py-2 active"
-				data-bs-toggle="tab"
-				href="#photos"
-				onclick={() => (tabs.selectedTab = 0)}
-			>
-				Фотографии
-			</a>
-			<a
-				class="flex-grow-1 btn text-dark rounded-0 rounded-end border-0 py-2"
-				data-bs-toggle="tab"
-				href="#documents"
-				onclick={() => (tabs.selectedTab = 1)}
-			>
-				Документы
-			</a>
-		</div>
-	</PageTitle>
-{/snippet}
+<MaketAdmin {data}>
+	{#snippet breadCrumb()}
+		<BreadCrumb
+			routes={[{ title: 'MinIO хранилище', url: 'admin/storage' }]}
+			hasStartArrow={false} />
+	{/snippet}
+	{#snippet medium()}
+		<div class="d-flex align-items-center justify-content-end"></div>
+	{/snippet}
 
-<div class="tab-content">
-	<div id="photos" class="tab-pane fade show active">
-		<div class="d-flex flex-column gap-3">
-			<PageTitle title="Папки с фотографиями" _class="mb-1 px-1">
-				<div class="input-group">
-					<div class="input-group-text border-0">Создать папку:</div>
-					<input
-						class="form-control bg-light text-dark border-0"
-						bind:value={newFolderName}
-						placeholder="имя новой папки"
-					/>
-					<button
-						class="btn text-dark"
-						onclick={() => (newFolderName = '')}
-						aria-label="имя новой папки"
-					>
-						<i class="fa-solid fa-delete-left"></i>
-					</button>
-					<button
-						class="btn btn-dark"
-						onclick={() => {
-							// Пустой объект для создания новой папки
-							const empty = ref(storage, `${albumsFolder}/${newFolderName}/empty`);
-							// Создаём папку и записываем в неё пустой объект
-							uploadString(empty, 'Строка для инициализации папки').then((s) => {
-								selectedFolder = 0;
-								newFolderName = '';
-								getFolders();
-								getPhotos();
-							});
-						}}
-					>
-						Создать
-					</button>
-				</div>
-			</PageTitle>
-			<div class="d-flex flex-wrap justify-content-start align-items-start gap-2 mb-1">
-				{#each folders as item, i}
-					<!-- svelte-ignore a11y_click_events_have_key_events -->
-					<!-- svelte-ignore a11y_no_static_element_interactions -->
-					<div
-						class="d-flex align-items-center {selectedFolder == i
-							? 'bg-dark text-light'
-							: 'bg-light'} px-1 rounded-3"
-						style="cursor:pointer"
-						onclick={() => {
-							selectedFolder = i;
-							getPhotos();
-						}}
-					>
-						<div
-							class="d-flex align-items-baseline gap-1 p-1 text-wrap {selectedFolder == i
-								? 'text-light'
-								: 'text-dark'}"
-						>
-							<i
-								class={folders[selectedFolder]?.name == item.name
-									? 'fa-solid fa-folder-open'
-									: 'fa-solid fa-folder'}
-							></i>
-							{item.name}
-						</div>
-						<button
-							aria-label=""
-							class="btn btn-sm {selectedFolder == i ? 'btn-dark' : ''} fg-danger"
-							onclick={(e) => {
-								e.stopPropagation();
-								listAll(ref(storage, `/${item.fullPath}`)).then((s) => {
-									if (s.items.filter((p) => p.name != 'empty').length == 0) {
-										deleteObject(ref(storage, `${item.fullPath}/empty`)).then(() => {
-											selectedFolder = 0;
-											getFolders();
-											getPhotos();
-										});
-									}
-								});
-							}}
-						>
-							<i class="fa-solid fa-xmark"></i>
-						</button>
-					</div>
-				{/each}
-			</div>
-			<PageTitle title={folders[selectedFolder]?.name ?? ''} _class="mb-1 px-1">
-				<div class="flex-grow-1 d-flex align-items-center justify-content-between">
-					<button
-						class="btn btn-sm btn-dark text-light"
-						onclick={() => {
-							if (SETTINGS.ADMIN.albums.step == 5) {
-								SETTINGS.ADMIN.albums.step = 1;
-							} else SETTINGS.ADMIN.albums.step++;
-							localStorage.setItem('countPhotoOnAdminPage', String(SETTINGS.ADMIN.albums.step));
-						}}
-					>
-						<span>колонки</span>
-						<span class="badge bg-light text-dark ms-1">{SETTINGS.ADMIN.albums.step}</span>
-					</button>
-					<button
-						class="btn btn-dark text-light"
-						onclick={() => {
-							document.querySelector('#buttonSelectPhotos')?.click();
-						}}
-					>
-						<i class="fa-solid fa-cloud-arrow-up me-1"></i>{labelFakeForUploadButton}
-					</button>
-					<input
-						id="buttonSelectPhotos"
-						hidden
-						type="file"
-						accept="image/*"
-						multiple
-						class="form-control bg-light text-dark border-0"
-						bind:files={photosForUpload}
-						onchange={() => {
-							if (photosForUpload != undefined && photosForUpload.length > 0) {
-								labelFakeForUploadButton = 'Файлы загружаются';
-								Array.from(photosForUpload).forEach((p, i, a) => {
-									uploadBytes(
-										ref(
-											storage,
-											`/${albumsFolder}/${folders[selectedFolder].name}/${p.name.replace('(', '').replace(')', '')}`
-										),
-										p
-									).then(() => {
-										if (i == a.length - 1) {
-											getPhotos();
-											photosForUpload = undefined;
-											labelFakeForUploadButton = 'Загрузка завершена';
-											setTimeout(() => {
-												labelFakeForUploadButton = 'Добавить новые';
-											}, 1000);
+	<Column>
+		<Block>
+			<Column gap="2">
+				<div class="d-flex align-items-center justify-content-between gap-3 w-100">
+					<section class="d-flex align-items-center gap-0">
+						{#each selectedFolder?.split('/') as item, i}
+							{#if i == 0}
+								<button
+									class="badge rounded-3"
+									onclick={async () => (selectedFolder = folders ? folders[0] : '')}>
+									<b>{selectedBucket.name}:</b>
+								</button>
+							{/if}
+
+							<div class="badge bg-transparent rounded-3 p-1">
+								<i class="bi bi-chevron-right"></i>
+							</div>
+
+							<button
+								class="badge rounded-3"
+								onclick={async () => {
+									selectedFolder = selectedFolder
+										?.split('/')
+										?.slice(0, i + 1)
+										?.join('/');
+									await getPhotos({
+										bucket: selectedBucket?.name,
+										folder: selectedFolder
+									}).refresh();
+								}}>
+								{item}
+							</button>
+						{/each}
+					</section>
+					<section class="d-flex align-items-center gap-3">
+						<small class="badge bg-10 rounded-3">
+							в папке: <b class="text-dark">{(await photos)?.length} фото</b>
+						</small>
+						<div class="d-flex align-items-center gap-1">
+							<button class="btn btn-sm rounded-3" onclick={async () => {}}>
+								Скачать бакет <b>{selectedBucket?.name}</b>
+							</button>
+
+							<button
+								class="btn btn-sm btn-solid theme-inverse rounded-3"
+								type="button"
+								data-bs-toggle="menu"
+								data-bs-placement="bottom-end"
+								aria-expanded="false">
+								<div>Добавить</div>
+								<i class="bi bi-chevron-expand"></i>
+							</button>
+							<div class="menu rounded-3 border-0">
+								<button class="menu-item rounded-3" onclick={() => (isModalShow.bucket.add = true)}>
+									Бакет
+								</button>
+
+								<button
+									class="menu-item rounded-3"
+									onclick={() => {
+										isModalShow.folder.add = true;
+									}}>
+									Папка
+								</button>
+								<button class="menu-item rounded-3" onclick={() => inputFiles?.click()}>
+									Фотографии
+								</button>
+								<input
+									hidden
+									class="form-control"
+									type="file"
+									name="files"
+									multiple
+									bind:this={inputFiles}
+									onchange={async (e: Event) => {
+										const t = e.target as HTMLInputElement;
+										if (!t.files || t.files.length === 0) return;
+										// снимаем снапшот и сразу сбрасываем input,
+										// чтобы повторный выбор тех же файлов сработал
+										const files = Array.from(t.files);
+										t.value = '';
+
+										isModalShow.photo.add = true;
+										try {
+											// пул с ограниченной параллельностью, например по 5
+											const CONCURRENCY = 5;
+											let done = 0;
+											const errors: { file: File; error: unknown }[] = [];
+
+											const queue = [...files];
+											const worker = async () => {
+												while (queue.length) {
+													const file = queue.shift()!;
+													try {
+														await uploadFile({
+															bucket: selectedBucket.name,
+															folder: selectedFolder,
+															photo: file
+														});
+													} catch (err) {
+														errors.push({ file, error: err });
+													}
+													done++;
+													progress = Math.round((done / files.length) * 100);
+												}
+											};
+											await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+											toast({
+												title: 'Сообщение',
+												content: 'Фотографии успешно добавлены!',
+												bg: 'success',
+												opacity: '10'
+											});
+											if (errors.length) {
+												// показать пользователю, какие файлы не залились
+												console.warn(
+													'Не загружены:',
+													errors.map(e => e.file.name)
+												);
+											}
+										} finally {
+											isModalShow.photo.add = false;
+											await getPhotos({
+												bucket: selectedBucket.name,
+												folder: selectedFolder
+											}).refresh();
+											progress = 0;
 										}
-									});
-								});
-							}
-						}}
-					/>
+									}} />
+							</div>
+						</div>
+					</section>
 				</div>
-			</PageTitle>
-			{#if photos.length > 0}
-				<div class="row row-cols-1 row-cols-md-{SETTINGS.ADMIN.albums.step} g-3">
-					{#each photos as photo}
-						{#await getDownloadURL(ref(storage, photo.fullPath)) then s}
-							<!-- svelte-ignore a11y_click_events_have_key_events -->
-							<!-- svelte-ignore a11y_no_static_element_interactions -->
-							<div
-								class="col h-100"
-								aria-label=""
-								onclick={() => {
-									selectedPhoto = s;
-									isSelectedPhotoShow = true;
-								}}
-							>
-								<div
-									class="d-flex align-items-start justify-content-end rounded-3 gap-1 p-1"
-									style="background-image: url({s}); background-repeat: no-repeat; background-position: center; background-size: cover; min-height:12em;"
-								>
+
+				{#if progress > 0}
+					<div class="progress shadow-none rounded-3 mx-1" style="height: .25em;">
+						<div class="progress-bar theme-primary" style="width: {progress}%"></div>
+					</div>
+				{/if}
+
+				<div class="d-flex gap-2 w-100">
+					<section class="d-flex flex-column gap-3" style="max-width: 20%;">
+						<section class="d-flex flex-column align-items-stretch gap-1">
+							<Subtitle title="Бакеты:"></Subtitle>
+							{#each buckets as bucket}
+								<div class="btn-group">
 									<button
-										aria-label=""
-										class="btn btn-sm bg-light bg-opacity-25 border-0 text-dark"
-										title="Скачать фотографию"
-										onclick={() => downloadImage(s, photo.name)}
-									>
-										<i class="fa-solid fa-cloud-arrow-down"></i>
+										class="btn btn-sm w-100 justify-content-start rounded-start-3 {selectedBucket.name ===
+										bucket.name
+											? 'btn-subtle theme-inverse fw-bold'
+											: ''}"
+										onclick={async () => {
+											selectedBucket = bucket;
+										}}>
+										{bucket.name}
 									</button>
 									<button
-										aria-label=""
-										class="btn btn-sm bg-light bg-opacity-25 border-0 text-dark"
-										title="Скопировать url"
-										onclick={() => {
-											navigator.clipboard.writeText(s).then((s) => {});
-										}}
-									>
-										<i class="fa-solid fa-copy"></i>
-									</button>
-									<button
-										aria-label=""
-										class="btn btn-sm bg-light bg-opacity-25 border-0 fg-danger"
-										title="Удалить фото"
-										onclick={() => {
-											deleteObject(
-												ref(
-													storage,
-													`/${albumsFolder}/${folders[selectedFolder].name}/${photo.name}`
-												)
-											);
-											getPhotos();
-										}}
-									>
-										<i class="fa-solid fa-xmark"></i>
+										title="Удалить бакет"
+										class="btn btn-sm rounded-end-3 fg-danger p-1 {selectedBucket.name ===
+										bucket.name
+											? 'btn-subtle theme-inverse fw-bold'
+											: ''}"
+										onclick={async () => {
+											selectedBucket = bucket;
+											isModalShow.bucket.delete = true;
+										}}>
+										<i class="bi bi-x-lg"></i>
 									</button>
 								</div>
-							</div>
-						{/await}
-					{/each}
+							{/each}
+						</section>
+
+						<div class="d-flex flex-column align-items-stretch gap-1">
+							<Subtitle title="Папки:"></Subtitle>
+							{#each folders as folder}
+								<div class="btn-group">
+									<button
+										class="btn btn-sm w-100 justify-content-start rounded-start-3 text-wrap text-start {selectedFolder ===
+										folder
+											? 'btn-subtle theme-inverse fw-bold'
+											: ''}"
+										onclick={() => {
+											selectedFolder = folder;
+										}}>
+										{folder}
+									</button>
+									<button
+										title="Удалить папку"
+										class="btn btn-sm rounded-end-3 fg-danger p-1 {selectedFolder === folder
+											? 'btn-subtle theme-inverse fw-bold'
+											: ''}"
+										onclick={() => {
+											selectedFolder = folder;
+											isModalShow.folder.delete = true;
+										}}>
+										<i class="bi bi-x-lg"></i>
+									</button>
+								</div>
+							{/each}
+						</div>
+					</section>
+
+					<div class="flex-grow-1 w-100">
+						<div class="row row-cols-1 md:row-cols-4 g-2 w-100 m-auto">
+							{#await photos then photos1}
+								{#each photos1 as photo}
+									<div class="col position-relative">
+										<!-- svelte-ignore a11y_click_events_have_key_events -->
+										<!-- svelte-ignore a11y_no_static_element_interactions -->
+										<div
+											class="h-100 rounded-3 w-100 d-flex align-items-start justify-content-end hover-lift"
+											style="background-image: url({photo.url}); background-repeat: no-repeat; background-position: center; background-size: cover; min-height:11.5em; cursor:pointer"
+											onclick={() => {
+												selectedPhoto = photo;
+												isModalShow.photo.fullScreen = true;
+											}}>
+											<button
+												title="Удалить фото"
+												class="btn-icon btn-xs bg-1 bg-opacity-50 position-absolute m-1"
+												onclick={async e => {
+													selectedPhoto = photo;
+													e.stopPropagation();
+													isModalShow.photo.delete = true;
+												}}>
+												<i class="bi bi-x-lg"></i>
+											</button>
+										</div>
+									</div>
+								{/each}
+							{/await}
+						</div>
+					</div>
 				</div>
-			{/if}
+			</Column>
+		</Block>
+	</Column>
+</MaketAdmin>
+
+<Dialog
+	title="Добавить <b>{newObject.bucket}</b> бакет?"
+	bind:isShow={isModalShow.bucket.add}
+	okTitle="Добавить"
+	onOk={async () => {
+		if (newObject.bucket.trim() != '') {
+			await addBucket(newObject.bucket).then(async r => {
+				if (r?.result === 'ok') {
+					toast({
+						title: 'Бакет добавлен',
+						content: `Бакет ${newObject.bucket} успешно добавлен!`,
+						_class: 'bg-success bg-10'
+					});
+				} else
+					toast({
+						title: 'Ошибка',
+						content: 'Не удалось добавить бакет!',
+						_class: 'bg-danger bg-10'
+					});
+			});
+			await getBuckets().refresh();
+			isModalShow.bucket.add = false;
+			newObject.bucket = '';
+		}
+	}}
+	onCancel={() => {
+		newObject.bucket = '';
+	}}
+	autoCloseOnOk={false}>
+	<div class="alert theme-info border-0 rounded-3 px-3 py-2">
+		Название бакета должно содержать только латинские буквы!
+	</div>
+	<input
+		class="form-control rounded-3"
+		placeholder="Название бакета"
+		bind:value={newObject.bucket} />
+</Dialog>
+
+<Dialog
+	title="Удалить бакет {selectedBucket.name}?"
+	bind:isShow={isModalShow.bucket.delete}
+	okTitle="Удалить"
+	onOk={async () => {
+		if (selectedBucket.name === newObject.bucket) {
+			await deleteBucket(newObject.bucket).then(async r => {
+				if (r.result === 'ok') {
+					toast({
+						title: 'Бакет удалён',
+						content: `Бакет <b>${newObject.bucket}</b> удалён!`,
+						_class: 'bg-success bg-10'
+					});
+				} else {
+					toast({ title: 'Ошибка', content: `Ошибка удаления бакета!`, _class: 'bg-danger bg-10' });
+				}
+			});
+			await getBuckets().refresh();
+			isModalShow.bucket.delete = false;
+			newObject.bucket = '';
+		}
+	}}
+	onCancel={() => {
+		newObject.bucket = '';
+	}}
+	autoCloseOnOk={false}>
+	<div
+		class="d-flex flex-column justify-content-center gap-1 alert theme-danger border-0 rounded-3">
+		{#if folders && folders.length > 0}
+			<div>Бакет <b>{selectedBucket.name}</b> не пустой!</div>
+		{/if}
+		<div>Вы точно хотите удалить этот бакет?</div>
+		<div>
+			Для удаления бакета <b class="bg-danger bg-50 rounded-3 px-1 text-nowrap">
+				{selectedBucket.name}
+			</b> введите его название!
 		</div>
 	</div>
-	<div id="documents" class="tab-pane fade">
-		<PageTitle title={'Документы'} _class="mb-1 px-1">
-			<div>
-				<button
-					class="btn btn-dark text-light"
-					onclick={() => {
-						document.querySelector('#buttonSelectDocuments')?.click();
-					}}
-				>
-					<i class="fa-solid fa-cloud-arrow-up me-1"></i>{labelFakeForUploadButton}
-				</button>
-				<input
-					id="buttonSelectDocuments"
-					hidden
-					type="file"
-					multiple
-					accept="application/pdf,application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-					class="form-control bg-light text-dark border-0"
-					bind:files={documentsForUpload}
-					onchange={() => {
-						if (documentsForUpload != undefined && documentsForUpload.length > 0) {
-							labelFakeForUploadButton = 'Файлы загружаются';
-							Array.from(documentsForUpload).forEach((p, i, a) => {
-								uploadBytes(
-									ref(storage, `/${documentsFolder}/${p.name.replace('(', '').replace(')', '')}`),
-									p
-								).then(() => {
-									if (i == a.length - 1) {
-										getDocuments();
-										documentsForUpload = undefined;
-										labelFakeForUploadButton = 'Загрузка завершена';
-										setTimeout(() => {
-											labelFakeForUploadButton = 'Загрузить новые';
-										}, 1000);
-									}
-								});
-							});
-						}
-					}}
-				/>
-			</div>
-		</PageTitle>
-		{#if documents.length > 0}
-			<div class="d-flex flex-column align-items-start gap-2">
-				{#each documents as doc, i}
-					{#await getDownloadURL(ref(storage, doc.fullPath)) then s}
-						<div class="d-flex align-items-baseline justify-content-end gap-1 bg-light rounded-3">
-							<div class="text-dark">
-								<span class="badge bg-dark text-light ms-1">{i + 1}</span>
-								{doc.name}
-							</div>
-							<a
-								aria-label=""
-								class="btn btn-sm border-0 text-dark"
-								title="Скачать файл"
-								href={s}
-								download
-							>
-								<i class="fa-solid fa-cloud-arrow-down"></i>
-							</a>
-							<button
-								aria-label=""
-								class="btn btn-sm border-0 text-dark"
-								title="Скопировать url"
-								onclick={() => {
-									navigator.clipboard.writeText(s).then((s) => {});
-								}}
-							>
-								<i class="fa-solid fa-copy"></i>
-							</button>
-							<button
-								aria-label=""
-								class="btn btn-sm border-0 fg-danger"
-								title="Удалить"
-								onclick={() => {
-									deleteObject(ref(storage, `/${documentsFolder}/${doc.name}`));
-									getDocuments();
-								}}
-							>
-								<i class="fa-solid fa-xmark"></i>
-							</button>
-						</div>
-					{/await}
-				{/each}
-			</div>
+
+	<input
+		class="form-control rounded-3"
+		placeholder="Название бакета"
+		bind:value={newObject.bucket} />
+</Dialog>
+
+<Dialog
+	title="Добавить папку"
+	bind:isShow={isModalShow.folder.add}
+	okTitle="Добавить"
+	onOk={async () => {
+		if (newObject.folder.trim() !== '') {
+			await addFolder({ bucket: selectedBucket.name, folder: newObject.folder });
+			await getFolders(selectedBucket?.name).refresh();
+			isModalShow.folder.add = false;
+			newObject.folder = '';
+		}
+	}}
+	onCancel={() => {
+		newObject.folder = '';
+	}}
+	autoCloseOnOk={false}>
+	<small>
+		<b class="bg-light text-dark rounded-1">{selectedBucket.name}:</b>
+		<b>{newObject.folder}</b>
+	</small>
+	<input
+		class="form-control rounded-3"
+		placeholder="Название папки"
+		bind:value={newObject.folder} />
+</Dialog>
+
+<Dialog
+	title="Удалить папку {selectedFolder}?"
+	bind:isShow={isModalShow.folder.delete}
+	okTitle="Удалить"
+	onOk={async () => {
+		if (selectedFolder === newObject.folder) {
+			await deleteFolder({ bucket: selectedBucket.name, folder: newObject.folder });
+			await getFolders(selectedBucket?.name).refresh();
+			isModalShow.folder.delete = false;
+			newObject.folder = '';
+		}
+	}}
+	onCancel={() => {
+		newObject.folder = '';
+	}}
+	autoCloseOnOk={false}>
+	<div
+		class="d-flex flex-column justify-content-center gap-1 alert theme-danger border-0 rounded-3 p-3">
+		{#if photos && photos.length > 0}
+			<div>Папка <b>{selectedFolder}</b> не пустая!</div>
 		{/if}
+		<div>Вы точно хотите удалить эту папку?</div>
+		<div>
+			Для удаления паки <b class="bg-danger bg-50 px-1 rounded-3 text-nowrap">{selectedFolder}</b> введите
+			её название!
+		</div>
 	</div>
-</div>
 
-<ModalPhoto
-	src={selectedPhoto}
-	bind:isShow={isSelectedPhotoShow}
-	onClose={() => (selectedPhoto = '')}
-></ModalPhoto>
+	<input
+		class="form-control rounded-3"
+		placeholder="Название папки"
+		bind:value={newObject.folder} />
+</Dialog>
 
-<style>
-	a.active {
-		background: var(--bs-dark) !important;
-		color: var(--bs-light) !important;
-	}
-</style>
+<Dialog
+	title="Удалить фото?"
+	bind:isShow={isModalShow.photo.delete}
+	okTitle="Удалить"
+	onOk={async () => {
+		await deletePhoto({
+			bucket: selectedBucket.name,
+			photo: selectedPhoto.name
+		});
+		await getPhotos({ bucket: selectedBucket.name, folder: selectedFolder }).refresh();
+		isModalShow.photo.delete = false;
+		newObject.photo = '';
+	}}
+	onCancel={() => {
+		newObject.folder = '';
+	}}
+	autoCloseOnOk={false}>
+	<div class="alert theme-danger border-0 rounded-3">
+		<div>Вы точно хотите удалить это фото?</div>
+	</div>
+	<div
+		class="w-100 h-100 rounded-3 position-relative d-flex align-items-start justify-content-end"
+		style="background-image: url({selectedPhoto.url}); background-repeat: no-repeat; background-position: center; background-size: cover; min-height:13em; cursor:pointer">
+	</div>
+</Dialog>
+
+<DialogPhoto
+	bind:isShow={isModalShow.photo.fullScreen}
+	photo={selectedPhoto}
+	photos={await photos} />
