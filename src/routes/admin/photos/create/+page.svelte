@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Photo from '#lib/components/photos/Photo.svelte';
 	import { goto } from '$app/navigation';
-	import { Photo as _Photo } from '#lib/models/photos/Photo';
+	import { type IPhoto, Photo as _Photo } from '#lib/models/photos/Photo';
 	import { Album } from '#lib/models/photos/Album';
 	import { db, storage } from '#lib/settings/firebase';
 	import { push, ref as refDb } from 'firebase/database';
@@ -16,8 +16,9 @@
 	import { getBuckets, getFolders, getPhotos } from '#lib/remote/minio.remote.js';
 	import Subtitle from '#lib/components/Subtitle.svelte';
 	import PinButton from '#lib/components/PinButton.svelte';
+	import type { IAlbum } from '#lib/models/photos/Album.js';
 
-	let album = $state(Album());
+	let album = $state<IAlbum>(Album());
 	let checkedPhotos: string[] = $state([]);
 	let isSecondTabActive = $state(false);
 
@@ -26,66 +27,14 @@
 	let folders = $derived(await getFolders(selectedBucket?.name));
 	let selectedFolder = $derived(folders?.[0] || '');
 	let photos = $derived(getPhotos({ bucket: selectedBucket?.name, folder: selectedFolder }));
-	let isModalShow = $state({
-		bucket: {
-			add: false,
-			delete: false,
-			download: false,
-			path: 'C:/Users/gorbu/Desktop'
-		},
-		folder: { add: false, delete: false },
-		photo: { add: false, delete: false, fullScreen: false }
-	});
 	// Для работы с фотографиями MinIO
 	interface IMinIOStore {
-		ref: StorageReference;
 		isShow: boolean;
-		albums: StorageReference[];
-		photos: StorageReference[];
-		selectedAlbumIndex: number;
-		getPhotos: () => void;
+		photos: string[];
 	}
 	let minIOStore = $state<IMinIOStore>({
-		ref: ref(storage, '/Photos'),
 		isShow: false,
-		albums: [],
-		photos: [],
-		selectedAlbumIndex: 0,
-		getPhotos: () => {
-			if (firestore.albums.length > 0) {
-				listAll(
-					ref(storage, firestore.albums[$state.snapshot(firestore.selectedAlbumIndex)].fullPath)
-				).then(s => {
-					firestore.photos = s.items.filter(p => p.name != 'empty');
-				});
-			}
-		}
-	});
-
-	// Для работы с фотографиями Firestore
-	interface IFirestore {
-		ref: StorageReference;
-		isModalShow: boolean;
-		albums: StorageReference[];
-		photos: StorageReference[];
-		selectedAlbumIndex: number;
-		getPhotos: () => void;
-	}
-	let firestore = $state<IFirestore>({
-		ref: ref(storage, '/Photos'),
-		isModalShow: false,
-		albums: [],
-		photos: [],
-		selectedAlbumIndex: 0,
-		getPhotos: () => {
-			if (firestore.albums.length > 0) {
-				listAll(
-					ref(storage, firestore.albums[$state.snapshot(firestore.selectedAlbumIndex)].fullPath)
-				).then(s => {
-					firestore.photos = s.items.filter(p => p.name != 'empty');
-				});
-			}
-		}
+		photos: []
 	});
 
 	// Для работы с фотографиями VK
@@ -173,27 +122,8 @@
 						class="btn btn-sm btn-primary me-1"
 						onclick={() => {
 							minIOStore.isShow = true;
-							listAll(minIOStore.ref).then(result => {
-								minIOStore.albums = result.prefixes;
-								if (minIOStore.photos.length == 0) {
-									minIOStore.getPhotos();
-								}
-							});
 						}}>
 						<i class="fa-solid fa-cloud-arrow-down me-1"></i>из minIO
-					</button>
-					<button
-						class="btn btn-sm btn-primary me-1"
-						onclick={() => {
-							firestore.isModalShow = true;
-							listAll(firestore.ref).then(result => {
-								firestore.albums = result.prefixes;
-								if (firestore.photos.length == 0) {
-									firestore.getPhotos();
-								}
-							});
-						}}>
-						<i class="fa-solid fa-cloud-arrow-down me-1"></i>из Firestore
 					</button>
 					<button
 						class="btn btn-sm btn-primary me-1"
@@ -309,9 +239,10 @@
 	title="Добавить фотографии из minIO хранилища"
 	bind:isShow={minIOStore.isShow}
 	onOk={() => {
-		if (checkedPhotos.length > 0) {
-			checkedPhotos.forEach(v => {
-				album.photos = [...album.photos, _Photo('', v)];
+		if (minIOStore.photos.length > 0) {
+			minIOStore.photos.forEach(v => {
+				let p = album.photos.find((p: IPhoto) => p.url === v);
+				if (p === undefined) album.photos = [...album.photos, _Photo('', v)];
 			});
 			minIOStore.isShow = false;
 		}
@@ -359,10 +290,10 @@
 					onPressed={async value => {
 						if (value) {
 							(await photos).forEach(i => {
-								checkedPhotos.push(i.url);
+								minIOStore.photos.push(i.url);
 							});
 						} else {
-							checkedPhotos = [];
+							minIOStore.photos = [];
 						}
 					}} />
 				<small class="badge bg-10 rounded-3">
@@ -418,15 +349,15 @@
 									class="h-100 rounded-3 w-100 d-flex align-items-start justify-content-end hover-lift"
 									style="background-image: url({photo.url}); background-repeat: no-repeat; background-position: center; background-size: cover; min-height:11.5em; cursor:pointer"
 									onclick={() => {
-										checkedPhotos = !checkedPhotos.includes(photo.url)
-											? [...checkedPhotos, photo.url]
-											: checkedPhotos.filter(v => v != photo.url);
+										minIOStore.photos = !minIOStore.photos.includes(photo.url)
+											? [...minIOStore.photos, photo.url]
+											: minIOStore.photos.filter(v => v != photo.url);
 									}}>
 									<input
 										type="checkbox"
 										class="check m-1 bg-1 bg-opacity-50"
 										value={photo.url}
-										bind:group={checkedPhotos} />
+										bind:group={minIOStore.photos} />
 								</div>
 							</div>
 						{/each}
@@ -436,101 +367,6 @@
 		</div>
 	</Column>
 </Dialog>
-
-<!-- Фотографии из хранилища (модальное окно) -->
-<Modal isModalShow={firestore.isModalShow} isFullScreen={true}>
-	<h5 class="mx-2 text-dark">Добавить фотографии из Firestore</h5>
-	<div class="d-flex gap-3 p-2 overflow-hidden">
-		<!-- Папки -->
-		<div class="d-flex flex-column flex-nowrap gap-2">
-			<b>Папки:</b>
-			<div class="overflow-y-scroll pe-1">
-				<div class="d-flex flex-column flex-nowrap gap-1">
-					{#each firestore.albums as item, i}
-						<!-- svelte-ignore a11y_click_events_have_key_events -->
-						<!-- svelte-ignore a11y_no_static_element_interactions -->
-						<div
-							class="d-flex flex-nowrap align-items-top {firestore.selectedAlbumIndex == i
-								? 'bg-dark text-light'
-								: 'bg-light'} px-2 rounded-3"
-							style="cursor:pointer"
-							onclick={() => {
-								firestore.selectedAlbumIndex = i;
-								firestore.getPhotos();
-							}}>
-							<div
-								class="text-wrap p-1 {firestore.selectedAlbumIndex == i
-									? 'text-light'
-									: 'text-dark'}">
-								{item.name}
-							</div>
-						</div>
-					{/each}
-				</div>
-			</div>
-		</div>
-		<!-- Фотографии -->
-		<div class="flex-grow-1 d-flex flex-column gap-2" style="min-width: 70%;">
-			<b>Фотографии:</b>
-			<div class="overflow-y-scroll overflow-x-hidden">
-				<div>
-					{#if firestore.photos.length > 0}
-						<div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-2 justify-content-start">
-							{#each firestore.photos as photo, i}
-								<div class="col">
-									<!-- svelte-ignore a11y_click_events_have_key_events -->
-									{#await getDownloadURL(ref(storage, photo.fullPath)) then s}
-										<!-- svelte-ignore a11y_click_events_have_key_events -->
-										<!-- svelte-ignore a11y_no_static_element_interactions -->
-										<div
-											class="d-flex align-items-start justify-content-end rounded-3 gap-1 p-1"
-											style="background-image: url({s}); background-repeat: no-repeat; background-position: center; background-size: cover; min-height:7.4em;"
-											onclick={() => {
-												checkedPhotos = !checkedPhotos.includes(s)
-													? [...checkedPhotos, s]
-													: checkedPhotos.filter(v => v != s);
-											}}>
-											<input
-												type="checkbox"
-												class="form-check"
-												value={s}
-												bind:group={checkedPhotos} />
-										</div>
-									{/await}
-								</div>
-							{/each}
-						</div>
-					{/if}
-				</div>
-			</div>
-		</div>
-	</div>
-	<div class="d-flex justify-content-end align-items-center gap-1">
-		<button
-			class="btn text-dark"
-			data-bs-dismiss="modal"
-			onclick={() => {
-				checkedPhotos = [];
-				firestore.isModalShow = false;
-			}}>
-			Отмена
-		</button>
-		<button
-			class="btn btn-dark text-light"
-			data-bs-dismiss="modal"
-			onclick={() => {
-				if (checkedPhotos.length > 0) {
-					checkedPhotos.forEach(v => {
-						album.photos = [...album.photos, _Photo('', v)];
-					});
-					checkedPhotos = [];
-					firestore.isModalShow = false;
-				}
-			}}>
-			Добавить
-		</button>
-	</div>
-</Modal>
 
 <!-- Фотографии из VK (модальное окно) -->
 <Modal isModalShow={vk.isModalShow} isFullScreen={true}>

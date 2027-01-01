@@ -1,11 +1,11 @@
-import type { IPhoto } from '#lib/models/photos/Photo';
+import type { IPhoto } from './Photo';
 
 export interface IAlbum {
 	title: string;
 	description: string | null;
 	date: string;
 	photos: IPhoto[];
-	cover: string | null;
+	cover?: string | null;
 }
 
 export function Album(
