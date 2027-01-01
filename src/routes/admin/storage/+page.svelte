@@ -57,7 +57,99 @@
 			hasStartArrow={false} />
 	{/snippet}
 	{#snippet medium()}
-		<div class="d-flex align-items-center justify-content-end"></div>
+		<div class="d-flex align-items-center justify-content-end gap-1">
+			<button class="btn btn-sm rounded-3" onclick={async () => {}}>
+				Скачать бакет <b>{selectedBucket?.name}</b>
+			</button>
+
+			<button
+				class="btn btn-sm btn-solid theme-inverse rounded-3"
+				type="button"
+				data-bs-toggle="menu"
+				data-bs-placement="bottom-end"
+				aria-expanded="false">
+				<div>Добавить</div>
+				<i class="bi bi-chevron-expand"></i>
+			</button>
+			<div class="menu rounded-3 border-0">
+				<button class="menu-item rounded-3" onclick={() => (isModalShow.bucket.add = true)}>
+					Бакет
+				</button>
+
+				<button
+					class="menu-item rounded-3"
+					onclick={() => {
+						isModalShow.folder.add = true;
+					}}>
+					Папка
+				</button>
+				<button class="menu-item rounded-3" onclick={() => inputFiles?.click()}>
+					Фотографии
+				</button>
+				<input
+					hidden
+					class="form-control"
+					type="file"
+					name="files"
+					multiple
+					bind:this={inputFiles}
+					onchange={async (e: Event) => {
+						const t = e.target as HTMLInputElement;
+						if (!t.files || t.files.length === 0) return;
+						// снимаем снапшот и сразу сбрасываем input,
+						// чтобы повторный выбор тех же файлов сработал
+						const files = Array.from(t.files);
+						t.value = '';
+
+						isModalShow.photo.add = true;
+						try {
+							// пул с ограниченной параллельностью, например по 5
+							const CONCURRENCY = 5;
+							let done = 0;
+							const errors: { file: File; error: unknown }[] = [];
+
+							const queue = [...files];
+							const worker = async () => {
+								while (queue.length) {
+									const file = queue.shift()!;
+									try {
+										await uploadFile({
+											bucket: selectedBucket.name,
+											folder: selectedFolder,
+											photo: file
+										});
+									} catch (err) {
+										errors.push({ file, error: err });
+									}
+									done++;
+									progress = Math.round((done / files.length) * 100);
+								}
+							};
+							await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+							toast({
+								title: 'Сообщение',
+								content: 'Фотографии успешно добавлены!',
+								bg: 'success',
+								opacity: '10'
+							});
+							if (errors.length) {
+								// показать пользователю, какие файлы не залились
+								console.warn(
+									'Не загружены:',
+									errors.map(e => e.file.name)
+								);
+							}
+						} finally {
+							isModalShow.photo.add = false;
+							await getPhotos({
+								bucket: selectedBucket.name,
+								folder: selectedFolder
+							}).refresh();
+							progress = 0;
+						}
+					}} />
+			</div>
+		</div>
 	{/snippet}
 
 	<Column>
@@ -98,99 +190,6 @@
 						<small class="badge bg-10 rounded-3">
 							в папке: <b class="text-dark">{(await photos)?.length} фото</b>
 						</small>
-						<div class="d-flex align-items-center gap-1">
-							<button class="btn btn-sm rounded-3" onclick={async () => {}}>
-								Скачать бакет <b>{selectedBucket?.name}</b>
-							</button>
-
-							<button
-								class="btn btn-sm btn-solid theme-inverse rounded-3"
-								type="button"
-								data-bs-toggle="menu"
-								data-bs-placement="bottom-end"
-								aria-expanded="false">
-								<div>Добавить</div>
-								<i class="bi bi-chevron-expand"></i>
-							</button>
-							<div class="menu rounded-3 border-0">
-								<button class="menu-item rounded-3" onclick={() => (isModalShow.bucket.add = true)}>
-									Бакет
-								</button>
-
-								<button
-									class="menu-item rounded-3"
-									onclick={() => {
-										isModalShow.folder.add = true;
-									}}>
-									Папка
-								</button>
-								<button class="menu-item rounded-3" onclick={() => inputFiles?.click()}>
-									Фотографии
-								</button>
-								<input
-									hidden
-									class="form-control"
-									type="file"
-									name="files"
-									multiple
-									bind:this={inputFiles}
-									onchange={async (e: Event) => {
-										const t = e.target as HTMLInputElement;
-										if (!t.files || t.files.length === 0) return;
-										// снимаем снапшот и сразу сбрасываем input,
-										// чтобы повторный выбор тех же файлов сработал
-										const files = Array.from(t.files);
-										t.value = '';
-
-										isModalShow.photo.add = true;
-										try {
-											// пул с ограниченной параллельностью, например по 5
-											const CONCURRENCY = 5;
-											let done = 0;
-											const errors: { file: File; error: unknown }[] = [];
-
-											const queue = [...files];
-											const worker = async () => {
-												while (queue.length) {
-													const file = queue.shift()!;
-													try {
-														await uploadFile({
-															bucket: selectedBucket.name,
-															folder: selectedFolder,
-															photo: file
-														});
-													} catch (err) {
-														errors.push({ file, error: err });
-													}
-													done++;
-													progress = Math.round((done / files.length) * 100);
-												}
-											};
-											await Promise.all(Array.from({ length: CONCURRENCY }, worker));
-											toast({
-												title: 'Сообщение',
-												content: 'Фотографии успешно добавлены!',
-												bg: 'success',
-												opacity: '10'
-											});
-											if (errors.length) {
-												// показать пользователю, какие файлы не залились
-												console.warn(
-													'Не загружены:',
-													errors.map(e => e.file.name)
-												);
-											}
-										} finally {
-											isModalShow.photo.add = false;
-											await getPhotos({
-												bucket: selectedBucket.name,
-												folder: selectedFolder
-											}).refresh();
-											progress = 0;
-										}
-									}} />
-							</div>
-						</div>
 					</section>
 				</div>
 
