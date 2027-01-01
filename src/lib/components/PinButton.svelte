@@ -3,17 +3,17 @@
 		titleNoPressed?: string;
 		titlePressed?: string;
 		pressed?: boolean;
-		onPressed?: () => void;
+		onPressed?: (value: boolean) => void;
 		classNoPressed?: string;
 		classPressed?: string;
 		_class?: string;
 	}
 
 	let {
-		titleNoPressed = 'кнопка',
-		titlePressed = 'кнопка',
+		titleNoPressed = 'включено',
+		titlePressed = 'выключено',
 		pressed = $bindable(false),
-		onPressed = () => {},
+		onPressed = pressed => {},
 		classNoPressed = '',
 		classPressed = 'btn-solid theme-inverse',
 		_class = ''
@@ -24,8 +24,7 @@
 	class="btn btn-xs rounded-3 {pressed ? classPressed : classNoPressed} {_class}"
 	onclick={() => {
 		pressed = !pressed;
-		onPressed();
-	}}
->
+		onPressed(pressed);
+	}}>
 	{pressed ? titlePressed : titleNoPressed}
 </button>

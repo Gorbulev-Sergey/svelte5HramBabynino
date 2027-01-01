@@ -10,10 +10,57 @@
 	import type { IVkAlbum, IVkPhoto } from '../vk';
 	import MaketAdmin from '#lib/components/Maket/MaketAdmin.svelte';
 	import BreadCrumb from '#lib/components/BreadCrumb.svelte';
+	import Dialog from '#lib/components/Dialog.svelte';
+	import Column from '#lib/components/Column.svelte';
+	import Block from '#lib/components/Block.svelte';
+	import { getBuckets, getFolders, getPhotos } from '#lib/remote/minio.remote.js';
+	import Subtitle from '#lib/components/Subtitle.svelte';
+	import PinButton from '#lib/components/PinButton.svelte';
 
 	let album = $state(Album());
 	let checkedPhotos: string[] = $state([]);
 	let isSecondTabActive = $state(false);
+
+	let buckets = $derived(await getBuckets());
+	let selectedBucket = $derived(buckets?.[0] || '');
+	let folders = $derived(await getFolders(selectedBucket?.name));
+	let selectedFolder = $derived(folders?.[0] || '');
+	let photos = $derived(getPhotos({ bucket: selectedBucket?.name, folder: selectedFolder }));
+	let isModalShow = $state({
+		bucket: {
+			add: false,
+			delete: false,
+			download: false,
+			path: 'C:/Users/gorbu/Desktop'
+		},
+		folder: { add: false, delete: false },
+		photo: { add: false, delete: false, fullScreen: false }
+	});
+	// Для работы с фотографиями MinIO
+	interface IMinIOStore {
+		ref: StorageReference;
+		isShow: boolean;
+		albums: StorageReference[];
+		photos: StorageReference[];
+		selectedAlbumIndex: number;
+		getPhotos: () => void;
+	}
+	let minIOStore = $state<IMinIOStore>({
+		ref: ref(storage, '/Photos'),
+		isShow: false,
+		albums: [],
+		photos: [],
+		selectedAlbumIndex: 0,
+		getPhotos: () => {
+			if (firestore.albums.length > 0) {
+				listAll(
+					ref(storage, firestore.albums[$state.snapshot(firestore.selectedAlbumIndex)].fullPath)
+				).then(s => {
+					firestore.photos = s.items.filter(p => p.name != 'empty');
+				});
+			}
+		}
+	});
 
 	// Для работы с фотографиями Firestore
 	interface IFirestore {
@@ -34,8 +81,8 @@
 			if (firestore.albums.length > 0) {
 				listAll(
 					ref(storage, firestore.albums[$state.snapshot(firestore.selectedAlbumIndex)].fullPath)
-				).then((s) => {
-					firestore.photos = s.items.filter((p) => p.name != 'empty');
+				).then(s => {
+					firestore.photos = s.items.filter(p => p.name != 'empty');
 				});
 			}
 		}
@@ -66,8 +113,7 @@
 	{#snippet breadCrumb()}
 		<BreadCrumb
 			routes={[{ title: 'Создать фотоальбом', url: '/admin/photos/create' }]}
-			hasStartArrow={false}
-		/>
+			hasStartArrow={false} />
 	{/snippet}
 	{#snippet medium()}
 		<div class="d-flex align-items-center justify-content-end">
@@ -80,8 +126,7 @@
 						if (!album.cover && album.photos.length > 0) album.cover = album.photos[0].url;
 						push(refDb(db, '/photos'), album);
 						goto('/admin/photos');
-					}}
-				>
+					}}>
 					Сохранить
 				</button>
 			</div>
@@ -94,16 +139,14 @@
 					class="btn border-0 rounded-3 active"
 					data-bs-toggle="tab"
 					href="#cover"
-					onclick={() => (isSecondTabActive = false)}
-				>
+					onclick={() => (isSecondTabActive = false)}>
 					Обложка
 				</a>
 				<a
 					class="btn border-0 rounded-3"
 					data-bs-toggle="tab"
 					href="#content"
-					onclick={() => (isSecondTabActive = true)}
-				>
+					onclick={() => (isSecondTabActive = true)}>
 					Фотографии
 				</a>
 			</div>
@@ -115,31 +158,41 @@
 					<button
 						class="btn btn-sm btn-dark rounded-3"
 						onclick={() => {
-							[...new Array(5)].forEach((i) => album.photos.push(_Photo()));
-						}}
-					>
+							[...new Array(5)].forEach(i => album.photos.push(_Photo()));
+						}}>
 						<i class="fa-solid fa-plus"></i> 5 фото
 					</button>
 					<button
 						class="btn btn-sm btn-dark me-1"
 						onclick={() => {
-							[...new Array(10)].forEach((i) => album.photos.push(_Photo()));
-						}}
-					>
+							[...new Array(10)].forEach(i => album.photos.push(_Photo()));
+						}}>
 						<i class="fa-solid fa-plus"></i> 10 фото
 					</button>
 					<button
 						class="btn btn-sm btn-primary me-1"
 						onclick={() => {
+							minIOStore.isShow = true;
+							listAll(minIOStore.ref).then(result => {
+								minIOStore.albums = result.prefixes;
+								if (minIOStore.photos.length == 0) {
+									minIOStore.getPhotos();
+								}
+							});
+						}}>
+						<i class="fa-solid fa-cloud-arrow-down me-1"></i>из minIO
+					</button>
+					<button
+						class="btn btn-sm btn-primary me-1"
+						onclick={() => {
 							firestore.isModalShow = true;
-							listAll(firestore.ref).then((result) => {
+							listAll(firestore.ref).then(result => {
 								firestore.albums = result.prefixes;
 								if (firestore.photos.length == 0) {
 									firestore.getPhotos();
 								}
 							});
-						}}
-					>
+						}}>
 						<i class="fa-solid fa-cloud-arrow-down me-1"></i>из Firestore
 					</button>
 					<button
@@ -157,8 +210,8 @@
 									v: vk.v
 								})
 							})
-								.then((r) => r.json())
-								.then((data) => {
+								.then(r => r.json())
+								.then(data => {
 									if (data.response) {
 										vk.albums = [...data.response.items].sort((a, b) =>
 											a.title.localeCompare(b.title)
@@ -178,8 +231,8 @@
 													v: vk.v
 												})
 											})
-												.then((r) => r.json())
-												.then((data) => {
+												.then(r => r.json())
+												.then(data => {
 													if (data.response) {
 														vk.photos = data.response.items;
 													}
@@ -187,8 +240,7 @@
 										}
 									}
 								});
-						}}
-					>
+						}}>
 						<i class="fa-solid fa-cloud-arrow-down me-1"></i>из VK
 					</button>
 				</div>
@@ -206,13 +258,11 @@
 							<input
 								class="form-control border-secondary shadow-none rounded-3"
 								placeholder="заголовок"
-								bind:value={album.title}
-							/>
+								bind:value={album.title} />
 							<input
 								class="form-control border-secondary shadow-none rounded-3"
 								placeholder="описание"
-								bind:value={album.description}
-							/>
+								bind:value={album.description} />
 							<div class="input-group rounded-3 mb-3">
 								<span class="input-group-text border-secondary rounded-start-3">
 									Дата публикации
@@ -220,8 +270,7 @@
 								<input
 									type="date"
 									class="form-control border-secondary shadow-none rounded-end-3"
-									bind:value={album.date}
-								/>
+									bind:value={album.date} />
 							</div>
 						</div>
 					</div>
@@ -230,8 +279,7 @@
 							<input
 								class="form-control rounded-3 border-secondary shadow-none"
 								placeholder="обложка (url фото)"
-								bind:value={album.cover}
-							/>
+								bind:value={album.cover} />
 							{#if album.cover}
 								<img class="card-img rounded-3" src={album.cover} alt="" />
 							{/if}
@@ -248,8 +296,7 @@
 								bind:photo={album.photos[i]}
 								onUp={() => album.photos.splice(i - 1, 0, album.photos.splice(i, 1)[0])}
 								onDown={() => album.photos.splice(i + 1, 0, album.photos.splice(i, 1)[0])}
-								onDelete={() => album.photos.splice(i, 1)}
-							/>
+								onDelete={() => album.photos.splice(i, 1)} />
 						</div>
 					{/each}
 				</div>
@@ -257,6 +304,138 @@
 		</div>
 	</div>
 </MaketAdmin>
+
+<Dialog
+	title="Добавить фотографии из minIO хранилища"
+	bind:isShow={minIOStore.isShow}
+	onOk={() => {
+		if (checkedPhotos.length > 0) {
+			checkedPhotos.forEach(v => {
+				album.photos = [...album.photos, _Photo('', v)];
+			});
+			minIOStore.isShow = false;
+		}
+	}}
+	onCancel={() => {
+		minIOStore.isShow = false;
+	}}
+	isFullScreen={true}>
+	<Column gap="2">
+		<div class="d-flex align-items-center justify-content-between gap-3 w-100">
+			<section class="d-flex align-items-center gap-0">
+				{#each selectedFolder?.split('/') as item, i}
+					{#if i == 0}
+						<button
+							class="badge rounded-3"
+							onclick={async () => (selectedFolder = folders ? folders[0] : '')}>
+							<b>{selectedBucket.name}:</b>
+						</button>
+					{/if}
+
+					<div class="badge bg-transparent rounded-3 p-1">
+						<i class="bi bi-chevron-right"></i>
+					</div>
+
+					<button
+						class="badge rounded-3"
+						onclick={async () => {
+							selectedFolder = selectedFolder
+								?.split('/')
+								?.slice(0, i + 1)
+								?.join('/');
+							await getPhotos({
+								bucket: selectedBucket?.name,
+								folder: selectedFolder
+							}).refresh();
+						}}>
+						{item}
+					</button>
+				{/each}
+			</section>
+			<section class="d-flex align-items-center gap-3">
+				<PinButton
+					titleNoPressed={'Выбрать все'}
+					titlePressed={'Снять все'}
+					onPressed={async value => {
+						if (value) {
+							(await photos).forEach(i => {
+								checkedPhotos.push(i.url);
+							});
+						} else {
+							checkedPhotos = [];
+						}
+					}} />
+				<small class="badge bg-10 rounded-3">
+					в папке: <b class="text-dark">{(await photos)?.length} фото</b>
+				</small>
+			</section>
+		</div>
+
+		<div class="d-flex gap-2 w-100">
+			<section class="d-flex flex-column gap-3" style="max-width: 20%;">
+				<section class="d-flex flex-column align-items-stretch gap-1">
+					<Subtitle title="Бакеты:"></Subtitle>
+					{#each buckets as bucket}
+						<button
+							class="btn btn-sm w-100 justify-content-start rounded-3 {selectedBucket.name ===
+							bucket.name
+								? 'btn-subtle theme-inverse fw-bold'
+								: ''}"
+							onclick={async () => {
+								selectedBucket = bucket;
+							}}>
+							{bucket.name}
+						</button>
+					{/each}
+				</section>
+
+				<div class="d-flex flex-column align-items-stretch gap-1">
+					<Subtitle title="Папки:"></Subtitle>
+					{#each folders as folder}
+						<button
+							class="btn btn-sm w-100 justify-content-start rounded-3 text-wrap text-start {selectedFolder ===
+							folder
+								? 'btn-subtle theme-inverse fw-bold'
+								: ''}"
+							onclick={() => {
+								selectedFolder = folder;
+							}}>
+							{folder}
+						</button>
+					{/each}
+				</div>
+			</section>
+
+			<div class="flex-grow-1 w-100">
+				<div class="row row-cols-1 md:row-cols-4 g-2 w-100 m-auto">
+					<!-- svelte-ignore await_block_deprecated -->
+					{#await photos then photos1}
+						{#each photos1 as photo}
+							<div class="col position-relative overflow-y-auto">
+								<!-- svelte-ignore a11y_click_events_have_key_events -->
+								<!-- svelte-ignore a11y_no_static_element_interactions -->
+								<div
+									class="h-100 rounded-3 w-100 d-flex align-items-start justify-content-end hover-lift"
+									style="background-image: url({photo.url}); background-repeat: no-repeat; background-position: center; background-size: cover; min-height:11.5em; cursor:pointer"
+									onclick={() => {
+										checkedPhotos = !checkedPhotos.includes(photo.url)
+											? [...checkedPhotos, photo.url]
+											: checkedPhotos.filter(v => v != photo.url);
+									}}>
+									<input
+										type="checkbox"
+										class="check m-1 bg-1 bg-opacity-50"
+										value={photo.url}
+										bind:group={checkedPhotos} />
+								</div>
+							</div>
+						{/each}
+					{/await}
+				</div>
+			</div>
+		</div>
+	</Column>
+</Dialog>
 
 <!-- Фотографии из хранилища (модальное окно) -->
 <Modal isModalShow={firestore.isModalShow} isFullScreen={true}>
@@ -278,13 +457,11 @@
 							onclick={() => {
 								firestore.selectedAlbumIndex = i;
 								firestore.getPhotos();
-							}}
-						>
+							}}>
 							<div
 								class="text-wrap p-1 {firestore.selectedAlbumIndex == i
 									? 'text-light'
-									: 'text-dark'}"
-							>
+									: 'text-dark'}">
 								{item.name}
 							</div>
 						</div>
@@ -311,15 +488,13 @@
 											onclick={() => {
 												checkedPhotos = !checkedPhotos.includes(s)
 													? [...checkedPhotos, s]
-													: checkedPhotos.filter((v) => v != s);
-											}}
-										>
+													: checkedPhotos.filter(v => v != s);
+											}}>
 											<input
 												type="checkbox"
 												class="form-check"
 												value={s}
-												bind:group={checkedPhotos}
-											/>
+												bind:group={checkedPhotos} />
 										</div>
 									{/await}
 								</div>
@@ -337,8 +512,7 @@
 			onclick={() => {
 				checkedPhotos = [];
 				firestore.isModalShow = false;
-			}}
-		>
+			}}>
 			Отмена
 		</button>
 		<button
@@ -346,14 +520,13 @@
 			data-bs-dismiss="modal"
 			onclick={() => {
 				if (checkedPhotos.length > 0) {
-					checkedPhotos.forEach((v) => {
+					checkedPhotos.forEach(v => {
 						album.photos = [...album.photos, _Photo('', v)];
 					});
 					checkedPhotos = [];
 					firestore.isModalShow = false;
 				}
-			}}
-		>
+			}}>
 			Добавить
 		</button>
 	</div>
@@ -366,11 +539,10 @@
 		<button
 			class="btn btn-sm btn-dark text-light me-5"
 			onclick={() => {
-				vk.photos.forEach((i) => {
+				vk.photos.forEach(i => {
 					checkedPhotos.push(i.orig_photo.url);
 				});
-			}}
-		>
+			}}>
 			отметить все
 		</button>
 	</div>
@@ -404,25 +576,22 @@
 											offset: offset
 										})
 									})
-										.then((r) => r.json())
-										.then((data) => {
+										.then(r => r.json())
+										.then(data => {
 											if (data.response) {
 												vk.photos = [...vk.photos, ...data.response.items];
 											}
 										});
 								}
-							}}
-						>
+							}}>
 							<div
-								class="text-wrap p-1 {vk.selectedAlbumId == item.id ? 'text-light' : 'text-dark'}"
-							>
+								class="text-wrap p-1 {vk.selectedAlbumId == item.id ? 'text-light' : 'text-dark'}">
 								{item.title}
 							</div>
 							<div
 								class="badge {vk.selectedAlbumId == item.id
 									? 'bg-light text-dark'
-									: 'bg-dark text-light'} mt-2"
-							>
+									: 'bg-dark text-light'} mt-2">
 								{item.size}
 							</div>
 						</div>
@@ -448,15 +617,13 @@
 										onclick={() => {
 											checkedPhotos = !checkedPhotos.includes(item?.orig_photo?.url)
 												? [...checkedPhotos, item?.orig_photo?.url]
-												: checkedPhotos.filter((v) => v != item?.orig_photo?.url);
-										}}
-									>
+												: checkedPhotos.filter(v => v != item?.orig_photo?.url);
+										}}>
 										<input
 											type="checkbox"
 											class="form-check"
 											value={item?.orig_photo?.url}
-											bind:group={checkedPhotos}
-										/>
+											bind:group={checkedPhotos} />
 									</div>
 								</div>
 							{/each}
@@ -473,8 +640,7 @@
 			onclick={() => {
 				checkedPhotos = [];
 				vk.isModalShow = false;
-			}}
-		>
+			}}>
 			Отмена
 		</button>
 		<button
@@ -482,14 +648,13 @@
 			data-bs-dismiss="modal"
 			onclick={() => {
 				if (checkedPhotos.length > 0) {
-					checkedPhotos.forEach((v) => {
+					checkedPhotos.forEach(v => {
 						album.photos = [...album.photos, _Photo('', v)];
 					});
 					checkedPhotos = [];
 					vk.isModalShow = false;
 				}
-			}}
-		>
+			}}>
 			Добавить
 		</button>
 	</div>

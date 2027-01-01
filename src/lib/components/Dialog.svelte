@@ -7,6 +7,7 @@
 		cancelTitle?: string;
 		isShow?: boolean;
 		autoCloseOnOk?: boolean;
+		isFullScreen?: boolean;
 		_class?: string;
 		children?: Snippet<[]>;
 		onOk?: () => void;
@@ -25,8 +26,9 @@
 		title,
 		okTitle = 'Ok',
 		cancelTitle = 'Отмена',
-		autoCloseOnOk = true,
 		isShow = $bindable(false),
+		autoCloseOnOk = true,
+		isFullScreen = false,
 		_class,
 		children,
 		onOk = () => {},
@@ -34,8 +36,11 @@
 	}: IProps = $props();
 </script>
 
-<dialog {id} class="my-dialog border-0 p-0 bg-transparent shadow-sm" style="min-width: 25%;">
-	<div class="rounded-3 p-0 bg-body w-100">
+<dialog
+	{id}
+	class="my-dialog border-0 p-0 bg-transparent shadow-sm"
+	style={isFullScreen ? 'width:95vw; height:95vh;' : 'min-width:25%'}>
+	<div class="rounded-3 p-0 bg-body w-100 h-100">
 		<div
 			class="d-flex align-items-center justify-content-between text-uppercase rounded-top-4 bg-1 ps-4 pe-1 py-1 w-100">
 			<b>{@html title}</b>
