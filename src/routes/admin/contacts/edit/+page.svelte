@@ -48,137 +48,132 @@
 		</div>
 	{/snippet}
 	{#if contacts}
-		<div class="row row-cols-1 md:row-cols-3">
-			<div class="md:col-8">
-				<!-- Расписание работы храма -->
-				<div class="col">
-					<div class="d-flex flex-column gap-1">
-						<div class="d-flex justify-content-between align-items-center">
-							<h5>Расписание работы храма:</h5>
-							<button
-								class="btn btn-sm rounded-3 ms-1"
-								onclick={async () => {
-									contacts.scheduleOfWork = [...contacts.scheduleOfWork, { day: '', time: '' }];
-								}}>
-								Добавить <i class="fa-solid fa-circle-plus"></i>
-							</button>
-						</div>
-						{#each contacts.scheduleOfWork as item}
-							<div class="d-flex align-items-end gap-2">
-								<FieldForm title="день недели:" bind:value={item.day} />
-								<FieldForm title="время:" bind:value={item.time} />
+		<div class="row row-cols-1 md:row-cols-3 g-2">
+			<div class="md:col-8 g-2">
+				<div class="d-flex flex-column gap-4">
+					<!-- Расписание работы храма -->
+					<div class="col">
+						<div class="d-flex flex-column gap-1 bg-1 p-3 rounded-3">
+							<div class="d-flex justify-content-between align-items-center">
+								<h5 class="mb-0">Расписание работы храма:</h5>
 								<button
-									title="Удалить"
-									class="btn-icon rounded-3"
+									class="btn btn-sm rounded-3 btn-solid theme-inverse"
 									onclick={async () => {
-										contacts.scheduleOfWork = contacts.scheduleOfWork.filter(i => i != item);
+										contacts.scheduleOfWork = [...contacts.scheduleOfWork, { day: '', time: '' }];
 									}}>
-									<i class="bi bi-trash3"></i>
+									Добавить
 								</button>
 							</div>
-						{/each}
-					</div>
-				</div>
-				<!-- Контактные телефоны -->
-				<div class="col">
-					<div class="d-flex flex-column gap-1">
-						<div class="d-flex justify-content-between align-items-center">
-							<h5>Контактные телефоны:</h5>
-							<button
-								class="btn btn-sm rounded-3 ms-2"
-								onclick={async () => {
-									contacts.phones = [...contacts.phones, { title: '', phone: '' }];
-								}}>
-								Добавить <i class="fa-solid fa-circle-plus"></i>
-							</button>
+							{#each contacts.scheduleOfWork as item}
+								<div class="d-flex align-items-end gap-2">
+									<FieldForm title="день недели:" bind:value={item.day} />
+									<FieldForm title="время:" bind:value={item.time} />
+									<button
+										title="Удалить"
+										class="btn-icon rounded-3"
+										onclick={async () => {
+											contacts.scheduleOfWork = contacts.scheduleOfWork.filter(i => i != item);
+										}}>
+										<i class="bi bi-trash3"></i>
+									</button>
+								</div>
+							{/each}
 						</div>
-						{#each contacts.phones as item}
-							<div class="d-flex align-items-end gap-2">
-								<FieldForm title="контакт:" bind:value={item.title} />
-								<FieldForm title="телефон:" bind:value={item.phone} />
+					</div>
+					<!-- Контактные телефоны -->
+					<div class="col">
+						<div class="d-flex flex-column gap-1 bg-1 p-3 rounded-3">
+							<div class="d-flex justify-content-between align-items-center">
+								<h5 class="mb-0">Контактные телефоны:</h5>
+								<button
+									class="btn btn-sm rounded-3 btn-solid theme-inverse"
+									onclick={async () => {
+										contacts.phones = [...contacts.phones, { title: '', phone: '' }];
+									}}>
+									Добавить
+								</button>
+							</div>
+							{#each contacts.phones as item}
+								<div class="d-flex align-items-end gap-2">
+									<FieldForm title="контакт:" bind:value={item.title} />
+									<FieldForm title="телефон:" bind:value={item.phone} />
 
-								<button
-									title="Удалить"
-									class="btn-icon rounded-3"
-									onclick={async () => {
-										contacts.phones = contacts.phones.filter(i => i != item);
-									}}>
-									<i class="bi bi-trash3"></i>
-								</button>
-							</div>
-						{/each}
-					</div>
-				</div>
-				<!-- Социальные сети -->
-				<div class="col">
-					<div class="d-flex flex-column gap-1">
-						<div class="d-flex justify-content-between align-items-start">
-							<h5>Социальные сети:</h5>
-							<button
-								class="btn btn-sm rounded-3"
-								onclick={async () => {
-									contacts.socialNetworks = [
-										...contacts.socialNetworks,
-										{ title: '', url: '', icon: '' }
-									];
-								}}>
-								Добавить <i class="fa-solid fa-circle-plus"></i>
-							</button>
+									<button
+										title="Удалить"
+										class="btn-icon rounded-3"
+										onclick={async () => {
+											contacts.phones = contacts.phones.filter(i => i != item);
+										}}>
+										<i class="bi bi-trash3"></i>
+									</button>
+								</div>
+							{/each}
 						</div>
-						{#each contacts.socialNetworks as item}
-							<div class="d-flex align-items-end gap-2">
-								<FieldForm title="название:" bind:value={item.title} />
-								<FieldForm title="url:" bind:value={item.url} />
-								<FieldForm title="иконка:" bind:value={item.icon} />
+					</div>
+					<!-- Социальные сети -->
+					<div class="col">
+						<div class="d-flex flex-column gap-1 bg-1 p-3 rounded-3">
+							<div class="d-flex justify-content-between align-items-start">
+								<h5 class="mb-0">Социальные сети:</h5>
 								<button
-									title="Удалить"
-									class="btn-icon rounded-3"
+									class="btn btn-sm rounded-3 btn-solid theme-inverse"
 									onclick={async () => {
-										contacts.socialNetworks = contacts.socialNetworks.filter(i => i != item);
+										contacts.socialNetworks = [
+											...contacts.socialNetworks,
+											{ title: '', url: '', icon: '' }
+										];
 									}}>
-									<i class="bi bi-trash3"></i>
+									Добавить
 								</button>
 							</div>
-						{/each}
+							{#each contacts.socialNetworks as item}
+								<div class="d-flex align-items-end gap-2">
+									<FieldForm title="название:" bind:value={item.title} />
+									<FieldForm title="url:" bind:value={item.url} />
+									<FieldForm title="иконка:" bind:value={item.icon} />
+									<button
+										title="Удалить"
+										class="btn-icon rounded-3"
+										onclick={async () => {
+											contacts.socialNetworks = contacts.socialNetworks.filter(i => i != item);
+										}}>
+										<i class="bi bi-trash3"></i>
+									</button>
+								</div>
+							{/each}
+						</div>
 					</div>
 				</div>
 			</div>
 			<div class="md:col-4">
 				<!-- Адрес -->
-				<div class="col text-dark rounded-3 p-3 mb-3">
-					<div class="d-flex justify-content-between align-items-start">
-						<h5>Адрес:</h5>
-					</div>
-					<div class="input-group mb-2">
-						<span class="input-group-text">адрес:</span>
-						<input class="form-control" bind:value={contacts.address.title} placeholder="адрес" />
-					</div>
-					<div class="input-group">
-						<span class="input-group-text">url яндекс карт:</span>
-						<input
-							class="form-control"
-							bind:value={contacts.address.yandexMapsUrl}
-							placeholder="url яндекс карт" />
-					</div>
-					{#if contacts.address.yandexMapsUrl}
-						<div class="row mt-3">
-							<div class="col">
-								<div class="rounded">
-									<div class="rounded-3 w-100" style="overflow:hidden; height:400px">
-										<iframe
-											title=""
-											src={contacts.address.yandexMapsUrl.replace(
-												'https://yandex.ru/maps/',
-												'https://yandex.ru/map-widget/v1/'
-											)}
-											width="100%"
-											height="100%"
-											frameborder="1"></iframe>
+				<div class="col">
+					<div class="d-flex flex-column gap-1 bg-1 p-3 rounded-3">
+						<div class="d-flex justify-content-between align-items-start">
+							<h5 class="mb-0 py-2">Адрес:</h5>
+						</div>
+						<FieldForm title="адрес:" bind:value={contacts.address.title} />
+						<FieldForm title="url яндекс карт:" bind:value={contacts.address.yandexMapsUrl} />
+						{#if contacts.address.yandexMapsUrl}
+							<div class="row mt-3">
+								<div class="col">
+									<div class="rounded">
+										<div class="rounded-3 w-100" style="overflow:hidden; height:400px">
+											<iframe
+												title=""
+												src={contacts.address.yandexMapsUrl.replace(
+													'https://yandex.ru/maps/',
+													'https://yandex.ru/map-widget/v1/'
+												)}
+												width="100%"
+												height="100%"
+												frameborder="1"></iframe>
+										</div>
 									</div>
 								</div>
 							</div>
-						</div>
-					{/if}
+						{/if}
+					</div>
 				</div>
 			</div>
 		</div>
