@@ -24,7 +24,9 @@
 	{/snippet}
 	{#snippet medium()}
 		<div class="d-flex align-items-center justify-content-end">
-			<button class="btn btn-sm rounded-4" onclick={() => goto('/admin/contacts/edit')}>
+			<button
+				class="btn btn-sm rounded-3 btn-solid theme-inverse"
+				onclick={() => goto('/admin/contacts/edit')}>
 				Редактировать
 			</button>
 		</div>

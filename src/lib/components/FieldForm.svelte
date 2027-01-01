@@ -5,7 +5,12 @@
 		placeholder?: string;
 		value?: any;
 	}
-	let { title, type, placeholder = title, value = $bindable() }: IProps = $props();
+	let {
+		title,
+		type,
+		placeholder = title?.replace(':', ''),
+		value = $bindable()
+	}: IProps = $props();
 </script>
 
 <div class="w-100">

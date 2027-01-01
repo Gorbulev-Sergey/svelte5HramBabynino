@@ -1,11 +1,10 @@
 <script lang="ts">
 	import BreadCrumb from '#lib/components/BreadCrumb.svelte';
+	import Dialog from '#lib/components/Dialog.svelte';
+	import FieldForm from '#lib/components/FieldForm.svelte';
 	import MaketAdmin from '#lib/components/Maket/MaketAdmin.svelte';
-	import Modal from '#lib/components/Modal.svelte';
-	import PageTitle from '#lib/components/admin/PageTitle.svelte';
 	import { Tag, type ITag } from '#lib/models/Tag';
 	import { db } from '#lib/settings/firebase';
-	import { SETTINGS } from '#lib/settings/settings.svelte';
 	import { onValue, ref, set, update } from 'firebase/database';
 	import { onMount } from 'svelte';
 
@@ -14,7 +13,7 @@
 	let indexEditedTag = $state(-1);
 	let isTagEdited = $state(false);
 	let modalTitle = $derived(isTagEdited ? 'Редактировать тег' : 'Создать тег');
-	let isModalShow = $state(false);
+	let isShow = $state(false);
 	function saveToDb(ts: ITag[]) {
 		set(ref(db, `/tags`), ts);
 	}
@@ -23,7 +22,7 @@
 	}
 
 	onMount(async () => {
-		onValue(ref(db, '/tags'), (s) => {
+		onValue(ref(db, '/tags'), s => {
 			if (s.exists()) {
 				tags = Object.values(s.val());
 			}
@@ -38,11 +37,14 @@
 		<BreadCrumb routes={[{ title: 'Теги', url: '/admin/tags' }]} hasStartArrow={false} />
 	{/snippet}
 	{#snippet medium()}
-		<div class="d-flex align-items-center justify-content-end">
+		<div class="d-flex align-items-center justify-content-end gap-2">
+			<small>Всего <b class="badge">{tags.length} тегов</b></small>
 			<button
 				class="btn btn-sm btn-solid theme-inverse rounded-3"
-				onclick={() => (isModalShow = true)}
-			>
+				onclick={() => {
+					isShow = true;
+					modalTitle = 'Создать тег';
+				}}>
 				Создать
 			</button>
 		</div>
@@ -62,8 +64,7 @@
 					onclick={async () => {
 						tags.splice(i - 1, 0, tags.splice(i, 1)[0]);
 						saveToDb(tags);
-					}}
-				>
+					}}>
 					<i class="bi bi-chevron-up"></i>
 				</button>
 				<button
@@ -72,8 +73,7 @@
 					onclick={async () => {
 						tags.splice(i + 1, 0, tags.splice(i, 1)[0]);
 						saveToDb(tags);
-					}}
-				>
+					}}>
 					<i class="bi bi-chevron-down"></i>
 				</button>
 				<button
@@ -83,9 +83,8 @@
 						tag = item;
 						indexEditedTag = i;
 						isTagEdited = true;
-						isModalShow = true;
-					}}
-				>
+						isShow = true;
+					}}>
 					<i class="bi bi-pencil-fill"></i>
 				</button>
 				<button
@@ -93,8 +92,7 @@
 					class="btn btn-sm rounded-3 border-0 rounded-start-0"
 					onclick={async () => {
 						saveToDb(tags.filter((t: ITag) => t != item));
-					}}
-				>
+					}}>
 					<i class="bi bi-trash2-fill fg-danger"></i>
 				</button>
 			</div>
@@ -102,50 +100,39 @@
 	</div>
 </MaketAdmin>
 
-<Modal bind:isModalShow onClose={() => (tag = Tag())}>
-	<h5 class="text-dark">{modalTitle}</h5>
+<Dialog
+	title={modalTitle}
+	okTitle="Сохранить"
+	bind:isShow
+	onOk={() => {
+		if (tag.name.trim() != '') {
+			{
+				tag.name = tag.name.toLocaleLowerCase();
+				if (!tag.description)
+					tag.description = tag?.name[0].toLocaleUpperCase() + tag?.name.slice(1);
+				else tag.description = tag?.description[0].toLocaleUpperCase() + tag?.description.slice(1);
+			}
+			if (isTagEdited) {
+				// Перезаписываем тег
+				update(ref(db, `tags/${indexEditedTag}`), tag);
+			} else {
+				// Создаём новый тег
+				saveOneToDb(tag);
+			}
+		}
+		tag = Tag();
+		indexEditedTag = -1;
+		isTagEdited = false;
+		isShow = false;
+	}}
+	onCancel={() => {
+		tag = Tag();
+		indexEditedTag = -1;
+		isShow = false;
+		tag = Tag();
+	}}>
 	<div class="d-flex flex-column gap-1">
-		<input class="form-control text-dark" bind:value={tag.name} placeholder="название" />
-		<input class="form-control text-dark" bind:value={tag.description} placeholder="описание" />
-		<div class="d-flex align-items-center justify-content-end gap-1">
-			<button
-				class="btn text-dark"
-				onclick={() => {
-					tag = Tag();
-					indexEditedTag = -1;
-					isModalShow = false;
-				}}
-			>
-				Отмена
-			</button>
-			<button
-				class="btn btn-dark text-light"
-				onclick={() => {
-					if (tag.name.trim() != '') {
-						{
-							tag.name = tag.name.toLocaleLowerCase();
-							if (!tag.description)
-								tag.description = tag?.name[0].toLocaleUpperCase() + tag?.name.slice(1);
-							else
-								tag.description =
-									tag?.description[0].toLocaleUpperCase() + tag?.description.slice(1);
-						}
-						if (isTagEdited) {
-							// Перезаписываем тег
-							update(ref(db, `tags/${indexEditedTag}`), tag);
-						} else {
-							// Создаём новый тег
-							saveOneToDb(tag);
-						}
-					}
-					tag = Tag();
-					indexEditedTag = -1;
-					isTagEdited = false;
-					isModalShow = false;
-				}}
-			>
-				Сохранить
-			</button>
-		</div>
+		<FieldForm title="название:" bind:value={tag.name} />
+		<FieldForm title="описание:" bind:value={tag.description} />
 	</div>
-</Modal>
+</Dialog>

@@ -1,15 +1,12 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import PageTitle from '#lib/components/admin/PageTitle.svelte';
 	import { Contacts, type IContacts } from '#lib/models/Contacts';
 	import { db } from '#lib/settings/firebase';
-	import { SETTINGS } from '#lib/settings/settings.svelte';
 	import { onValue, ref, set } from 'firebase/database';
 	import { onMount, tick } from 'svelte';
 	import MaketAdmin from '#lib/components/Maket/MaketAdmin.svelte';
 	import BreadCrumb from '#lib/components/BreadCrumb.svelte';
 	import FieldForm from '#lib/components/FieldForm.svelte';
-	import { title } from 'valibot';
 
 	let contacts = $state(Contacts());
 	onMount(() => {
@@ -31,14 +28,14 @@
 	{#snippet medium()}
 		<div class="d-flex align-items-center justify-content-end gap-1">
 			<button
-				class="btn btn-sm rounded-4"
+				class="btn btn-sm rounded-3"
 				onclick={async () => {
 					goto('/admin/contacts');
 				}}>
 				Отмена
 			</button>
 			<button
-				class="btn btn-sm btn-solid theme-inverse rounded-4"
+				class="btn btn-sm btn-solid theme-inverse rounded-3"
 				onclick={async () => {
 					set(ref(db, '/contacts'), contacts);
 					goto('/admin/contacts');

@@ -37,8 +37,7 @@
 <dialog {id} class="my-dialog border-0 p-0 bg-transparent shadow-sm" style="min-width: 25%;">
 	<div class="rounded-3 p-0 bg-body w-100">
 		<div
-			class="d-flex align-items-center justify-content-between text-uppercase rounded-top-4 bg-1 ps-4 pe-1 py-1 w-100"
-		>
+			class="d-flex align-items-center justify-content-between text-uppercase rounded-top-4 bg-1 ps-4 pe-1 py-1 w-100">
 			<b>{@html title}</b>
 			<button
 				title="Закрыть"
@@ -46,12 +45,11 @@
 				onclick={() => {
 					isShow = false;
 					onCancel();
-				}}
-			>
+				}}>
 				<i class="bi bi-x-lg"></i>
 			</button>
 		</div>
-		<div class="d-flex flex-column align-items-start p-4 pt-5 gap-5 {_class}">
+		<div class="d-flex flex-column align-items-start p-4 pt-3 gap-5 {_class}">
 			<div class="d-flex flex-column gap-4 w-100">
 				{@render children?.()}
 			</div>
@@ -61,8 +59,9 @@
 					onclick={() => {
 						isShow = false;
 						onCancel();
-					}}>{cancelTitle}</button
-				>
+					}}>
+					{cancelTitle}
+				</button>
 				<button
 					class="btn btn-sm btn-solid theme-inverse rounded-3"
 					onclick={() => {
@@ -71,8 +70,9 @@
 							isShow = false;
 							onCancel();
 						}
-					}}>{okTitle}</button
-				>
+					}}>
+					{okTitle}
+				</button>
 			</div>
 		</div>
 	</div>
