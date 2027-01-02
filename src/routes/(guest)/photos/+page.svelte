@@ -14,6 +14,12 @@
 	let description = 'Фотографии храма и событий нашего прихода';
 	let keywords = $derived(`бабынино, храм, храм бабынино, ${title}, ${description}`);
 
+	let fullscreenPhotos: { isShow: boolean; selectedPhoto?: IPhoto; photos: IPhoto[] } = $state({
+		isShow: false,
+		photos: albums[1][1].photos,
+		selectedPhoto: albums[1][1].photos[0]
+	});
+
 	/*1-ый фильтр) Массив альбомов, отфильтрованных по строке поиска*/
 	let searchAlbums = $derived(
 		albums.filter(a =>
@@ -36,12 +42,6 @@
 	);
 	/*Страниц всего*/
 	let getPagesCount = $derived(Math.ceil(searchAlbums.length / SETTINGS.albums.columns));
-
-	let fullscreenPhotos: { isShow: boolean; selectedPhoto?: IPhoto; photos: IPhoto[] } = $state({
-		isShow: false,
-		photos: albums[1][1].photos,
-		selectedPhoto: albums[1][1].photos[0]
-	});
 </script>
 
 <Maket {data}>

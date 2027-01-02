@@ -2,6 +2,7 @@
 	import { onMount, untrack, type Snippet } from 'svelte';
 	import exifr from 'exifr';
 	import type { IPhoto } from '#lib/models/photos/Photo.ts';
+	import { toast } from '@gorbulevsv/toaster';
 
 	interface IProps {
 		photo?: IPhoto;
@@ -45,7 +46,7 @@
 		}
 	});
 
-	onMount(() => {
+	onMount(async () => {
 		document.addEventListener('wheel', e => {
 			if (photo && photos && photos.length > 0) {
 				let index = photos.indexOf(photo);
@@ -152,7 +153,14 @@
 					class="btn-icon btn-sm bg-1 bg-opacity-50 rounded-3"
 					title="Скопировать url"
 					onclick={() => {
-						navigator.clipboard.writeText(photo?.url || '');
+						navigator.clipboard.writeText(photo?.url || '').then(() => {
+							// toast({
+							// 	title: 'Сообщение',
+							// 	content: 'Ссылка скописрована!',
+							// 	bg: 'success',
+							// 	_class: 'bg-opacity-30'
+							// });
+						});
 					}}>
 					<i class="bi bi-copy"></i>
 				</button>
@@ -161,7 +169,6 @@
 				title="Закрыть"
 				class="btn-icon btn-sm bg-1 bg-opacity-50 rounded-3"
 				onclick={e => {
-					e.stopPropagation();
 					isShow = false;
 					onCancel();
 				}}>
