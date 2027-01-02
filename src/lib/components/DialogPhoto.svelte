@@ -171,7 +171,7 @@
 		<div class="flex-grow-1 d-flex align-items-end">
 			<div class="d-flex align-items-center justify-content-center w-100">
 				<div
-					class="d-flex align-items-center bg-1 bg-opacity-40 p-2 gap-2 overflow-x-auto m-2 rounded-3">
+					class="d-flex align-items-center bg-1 bg-opacity-40 p-2 gap-2 overflow-x-auto m-2 rounded-3 scroll-container">
 					{#each photos as p}
 						<!-- svelte-ignore a11y_click_events_have_key_events -->
 						<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -181,7 +181,7 @@
 							alt=""
 							style="height: 4em; cursor:pointer; {photo?.url === p.url
 								? 'filter: brightness(1);'
-								: 'filter: brightness(0.3);'}"
+								: 'filter: brightness(0.35);'}"
 							onclick={() => (photo = p)} />
 					{/each}
 				</div>
@@ -197,5 +197,25 @@
 	}
 	:global(body) {
 		scrollbar-gutter: none;
+	}
+
+	.scroll-container::-webkit-scrollbar {
+		width: 8px; /* ширина вертикальной полосы */
+		height: 8px; /* высота горизонтальной полосы */
+	}
+
+	.scroll-container::-webkit-scrollbar-track {
+		background: var(--bs-primary); /* цвет дорожки */
+		border-radius: 4px; /* скругление дорожки */
+	}
+
+	.scroll-container::-webkit-scrollbar-thumb {
+		background: var(--bs-bg-body); /* цвет бегунка */
+		border-radius: 4px; /* скругление бегунка */
+		border: 2px solid var(--bs-bg-body); /* отступ/рамка, чтобы визуально отделить бегунок */
+	}
+
+	.scroll-container::-webkit-scrollbar-thumb:hover {
+		background: var(--bs-blue-500); /* цвет при наведении */
 	}
 </style>
