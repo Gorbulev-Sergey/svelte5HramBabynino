@@ -14,8 +14,8 @@
 
 	let downloadImage = async (imageSrc: string, i: number) => {
 		fetch(imageSrc)
-			.then((r) => r.blob())
-			.then((r) => {
+			.then(r => r.blob())
+			.then(r => {
 				let link = document.createElement('a');
 				link.href = URL.createObjectURL(r);
 				link.download = `${album.title.replace('"', '')}_${i + 1}`;
@@ -31,10 +31,10 @@
 
 	$effect.pre(() => {
 		document.documentElement.requestFullscreen();
-		document.onfullscreenchange = (e) => {
+		document.onfullscreenchange = e => {
 			if (!document.fullscreenElement) {
 				goto(`/photos#${data.uid}`, { replaceState: false });
-				document.onfullscreenchange = (r) => {};
+				document.onfullscreenchange = r => {};
 			}
 		};
 	});
@@ -62,15 +62,13 @@
 		{#if album.title}
 			<div
 				class="position-absolute w-100 d-flex justify-content-between align-items-center p-3"
-				style="z-index:1000; left:0; top:0"
-			>
+				style="z-index:1000; left:0; top:0">
 				<div class="d-flex gap-1 align-items-center">
 					<button
 						aria-label="Скачать фотографию"
 						class="btn btn-sm rounded-3"
 						title="Скачать фотографию"
-						onclick={() => downloadImage(album.photos[sw.activeIndex].url, sw.activeIndex)}
-					>
+						onclick={() => downloadImage(album.photos[sw.activeIndex].url, sw.activeIndex)}>
 						<i class="bi bi-cloud-download"></i>
 					</button>
 					<button
@@ -79,8 +77,7 @@
 						title="Скопировать url"
 						onclick={() => {
 							navigator.clipboard.writeText(album.photos[sw.activeIndex].url);
-						}}
-					>
+						}}>
 						<i class="bi bi-copy"></i>
 					</button>
 				</div>
@@ -88,8 +85,7 @@
 					aria-label="Закрыть"
 					class="btn btn-sm rounded-3"
 					title="Закрыть"
-					onclick={() => goBack()}
-				>
+					onclick={() => goBack()}>
 					<i class="bi bi-x-lg"></i>
 				</button>
 			</div>
@@ -100,9 +96,9 @@
 						<div class="swiper-slide">
 							<div
 								class="h-100"
-								style="background-image: url({photo.url}); background-color:var(--bs-bg-1);
-							background-repeat: no-repeat; background-position: center; background-size: contain; min-height:100svh;"
-							></div>
+								style="background-image: url('{photo.url}'); background-color:var(--bs-bg-1);
+							background-repeat: no-repeat; background-position: center; background-size: contain; min-height:100svh;">
+							</div>
 							{#if photo.title}
 								<div class="carousel-caption d-none md:d-block mb-2">
 									{photo.title}
