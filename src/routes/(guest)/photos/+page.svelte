@@ -39,8 +39,8 @@
 
 	let fullscreenPhotos: { isShow: boolean; selectedPhoto?: IPhoto; photos: IPhoto[] } = $state({
 		isShow: false,
-		selectedPhoto: undefined,
-		photos: []
+		photos: albums[1][1].photos,
+		selectedPhoto: albums[1][1].photos[0]
 	});
 </script>
 
