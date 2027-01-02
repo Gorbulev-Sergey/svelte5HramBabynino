@@ -224,6 +224,40 @@ export const getPhotos = query(
 	}
 );
 
+export const getPhotosNoCash = query(
+	v.object({
+		bucket: v.optional(v.string()),
+		folder: v.optional(v.string())
+	}),
+	async ({ bucket, folder }) => {
+		if (!bucket || !folder) return [];
+
+		const event = getRequestEvent(); // объявляем один раз, до цикла
+		const prefix = folder.endsWith('/') ? folder : `${folder}/`;
+
+		const images: { name: string; url: string }[] = [];
+
+		for await (const obj of minioClient.listObjects(bucket, prefix, true)) {
+			const ext = obj.name.split('.').pop()?.toLowerCase() ?? '';
+			if (!['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'heic'].includes(ext)) {
+				continue;
+			}
+
+			// только файлы непосредственно в папке, без подпапок
+			if (obj.name.replace(prefix, '').includes('/')) continue;
+
+			console.log(`https://global.s3.cloud.ru/gorbulevsv-${bucket}/${obj.name}`);
+
+			images.push({
+				name: obj.name.replace(folder + '/', ''),
+				url: `https://global.s3.cloud.ru/gorbulevsv-${bucket}/${obj.name}`
+			});
+		}
+
+		return images; // возвращаем сам массив
+	}
+);
+
 export const addPhotos = command(
 	v.object({
 		bucket: v.string(),

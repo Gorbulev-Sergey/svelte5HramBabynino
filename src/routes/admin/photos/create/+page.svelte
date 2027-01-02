@@ -3,17 +3,13 @@
 	import { goto } from '$app/navigation';
 	import { type IPhoto, Photo as _Photo } from '#lib/models/photos/Photo';
 	import { Album } from '#lib/models/photos/Album';
-	import { db, storage } from '#lib/settings/firebase';
+	import { db } from '#lib/settings/firebase';
 	import { push, ref as refDb } from 'firebase/database';
-	import { ref, getDownloadURL, listAll, type StorageReference } from 'firebase/storage';
-	import Modal from '#lib/components/Modal.svelte';
-	import type { IVkAlbum, IVkPhoto } from '../vk';
 	import MaketAdmin from '#lib/components/Maket/MaketAdmin.svelte';
 	import BreadCrumb from '#lib/components/BreadCrumb.svelte';
 	import Dialog from '#lib/components/Dialog.svelte';
 	import Column from '#lib/components/Column.svelte';
-	import Block from '#lib/components/Block.svelte';
-	import { getBuckets, getFolders, getPhotos } from '#lib/remote/minio.remote.js';
+	import { getBuckets, getFolders, getPhotos, getPhotosNoCash } from '#lib/remote/minio.remote.js';
 	import Subtitle from '#lib/components/Subtitle.svelte';
 	import PinButton from '#lib/components/PinButton.svelte';
 	import type { IAlbum } from '#lib/models/photos/Album.js';
@@ -26,7 +22,7 @@
 	let selectedBucket = $derived(buckets?.[0] || '');
 	let folders = $derived(await getFolders(selectedBucket?.name));
 	let selectedFolder = $derived(folders?.[0] || '');
-	let photos = $derived(getPhotos({ bucket: selectedBucket?.name, folder: selectedFolder }));
+	let photos = $derived(getPhotosNoCash({ bucket: selectedBucket?.name, folder: selectedFolder }));
 	// Для работы с фотографиями MinIO
 	interface IMinIOStore {
 		isShow: boolean;
@@ -67,14 +63,14 @@
 		<div class="d-flex flex-wrap justify-content-between align-items-center">
 			<div class="nav gap-1">
 				<a
-					class="btn border-0 rounded-3 active"
+					class="btn btn-sm border-0 rounded-3 active"
 					data-bs-toggle="tab"
 					href="#cover"
 					onclick={() => (isSecondTabActive = false)}>
 					Обложка
 				</a>
 				<a
-					class="btn border-0 rounded-3"
+					class="btn btn-sm border-0 rounded-3"
 					data-bs-toggle="tab"
 					href="#content"
 					onclick={() => (isSecondTabActive = true)}>
@@ -82,26 +78,26 @@
 				</a>
 			</div>
 			{#if isSecondTabActive}
-				<div class="d-flex flex-wrap gap-1 mb-3">
-					<button class="btn btn-sm btn-dark rounded-3" onclick={() => album.photos.push(_Photo())}>
+				<div class="d-flex flex-wrap gap-1">
+					<button class="btn btn-sm rounded-3" onclick={() => album.photos.push(_Photo())}>
 						<i class="fa-solid fa-plus"></i> 1 фото
 					</button>
 					<button
-						class="btn btn-sm btn-dark rounded-3"
+						class="btn btn-sm rounded-3"
 						onclick={() => {
 							[...new Array(5)].forEach(i => album.photos.push(_Photo()));
 						}}>
 						<i class="fa-solid fa-plus"></i> 5 фото
 					</button>
 					<button
-						class="btn btn-sm btn-dark me-1"
+						class="btn btn-sm rounded-3 me-2"
 						onclick={() => {
 							[...new Array(10)].forEach(i => album.photos.push(_Photo()));
 						}}>
 						<i class="fa-solid fa-plus"></i> 10 фото
 					</button>
 					<button
-						class="btn btn-sm btn-primary me-1"
+						class="btn btn-sm rounded-3"
 						onclick={() => {
 							minIOStore.isShow = true;
 						}}>
@@ -179,6 +175,7 @@
 				if (p === undefined) album.photos = [...album.photos, _Photo('', v)];
 			});
 			minIOStore.isShow = false;
+			console.log(minIOStore.photos);
 		}
 	}}
 	onCancel={() => {
