@@ -1,11 +1,12 @@
 <script lang="ts">
 	import type { Album as _Album } from '#lib/models/photos/Album';
-	import PageTitle from '#lib/components/PageTitle.svelte';
 	import Album from '#lib/components/photos/Album.svelte';
 	import Container from '#lib/components/Container.svelte';
 	import { SETTINGS } from '#lib/settings/settings.svelte.js';
 	import Maket from '#lib/components/Maket/Maket.svelte';
 	import BreadCrumb from '#lib/components/BreadCrumb.svelte';
+	import DialogPhoto from '#lib/components/DialogPhoto.svelte';
+	import type { IPhoto } from '#lib/models/photos/Photo.js';
 
 	let { data } = $props();
 	let albums = $derived(data.albums);
@@ -15,7 +16,7 @@
 
 	/*1-ый фильтр) Массив альбомов, отфильтрованных по строке поиска*/
 	let searchAlbums = $derived(
-		albums.filter((a) =>
+		albums.filter(a =>
 			a[1].title.toLowerCase().includes(SETTINGS.albums.filters.search.toLowerCase())
 		)
 	);
@@ -35,6 +36,12 @@
 	);
 	/*Страниц всего*/
 	let getPagesCount = $derived(Math.ceil(searchAlbums.length / SETTINGS.albums.columns));
+
+	let fullscreenPhotos: { isShow: boolean; selectedPhoto?: IPhoto; photos: IPhoto[] } = $state({
+		isShow: false,
+		selectedPhoto: undefined,
+		photos: []
+	});
 </script>
 
 <Maket {data}>
@@ -53,14 +60,12 @@
 					<input
 						class="form-control form-control-sm rounded-3 bg-white text-dark border-0"
 						bind:value={SETTINGS.albums.filters.search}
-						placeholder="Поиск фотоальбомов"
-					/>
+						placeholder="Поиск фотоальбомов" />
 					{#if SETTINGS.albums.filters.search}
 						<button
 							title="Очистить"
 							class="btn btn-sm bg-white border-0"
-							onclick={() => (SETTINGS.albums.filters.search = '')}
-						>
+							onclick={() => (SETTINGS.albums.filters.search = '')}>
 							<i class="bi bi-x-lg"></i>
 						</button>
 					{/if}
@@ -70,8 +75,7 @@
 					<button
 						class="btn btn-sm rounded-3"
 						onclick={() =>
-							(SETTINGS.albums.filters.isNewFirst = !SETTINGS.albums.filters.isNewFirst)}
-					>
+							(SETTINGS.albums.filters.isNewFirst = !SETTINGS.albums.filters.isNewFirst)}>
 						{SETTINGS.albums.filters.isNewFirst ? 'новые' : 'старые'}
 					</button>
 				</div>
@@ -82,11 +86,17 @@
 		<div class="d-flex flex-column gap-4">
 			<div
 				class="row row-cols-1 md:row-cols-2 lg:row-cols-{SETTINGS.albums
-					.columns} g-4 justify-content-center"
-			>
+					.columns} g-4 justify-content-center">
 				{#each albumsByCountOnPage as [uid, album]}
 					<div class="col">
-						<Album {uid} {album} />
+						<Album
+							{uid}
+							{album}
+							onClick={() => {
+								fullscreenPhotos.photos = album.photos;
+								fullscreenPhotos.selectedPhoto = album.photos[0];
+								fullscreenPhotos.isShow = true;
+							}} />
 					</div>
 				{/each}
 			</div>
@@ -100,3 +110,8 @@
 		</div>
 	</Container>
 </Maket>
+
+<DialogPhoto
+	bind:isShow={fullscreenPhotos.isShow}
+	photo={fullscreenPhotos.selectedPhoto}
+	photos={fullscreenPhotos.photos} />

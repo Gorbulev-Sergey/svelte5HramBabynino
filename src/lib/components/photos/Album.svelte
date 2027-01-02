@@ -1,6 +1,4 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
-	import { page } from '$app/state';
 	import { Album, type IAlbum } from '#lib/models/photos/Album';
 	import type { Snippet } from 'svelte';
 
@@ -8,9 +6,10 @@
 		uid: string;
 		album: IAlbum;
 		children?: Snippet;
+		onClick?: () => void;
 	}
 
-	let { uid = '', album = Album(), children }: IProps = $props();
+	let { uid = '', album = Album(), children, onClick }: IProps = $props();
 	let bgOpacity = $state(50);
 	let styleTransition = 'transition: background-color 0.7s ease;';
 </script>
@@ -24,9 +23,7 @@
 	style="background-image: url('{album.cover}');
 				background-repeat: no-repeat; background-position: center; background-size: cover;  cursor:pointer;"
 	onclick={() => {
-		if (uid != '' && album.photos.length > 0) {
-			goto(`/fullscreen/photos/${uid}?returnTo=${page.url}#${uid}`);
-		}
+		onClick?.();
 	}}
 	onmouseover={() => (bgOpacity = 90)}
 	onmouseout={() => (bgOpacity = 50)}>
