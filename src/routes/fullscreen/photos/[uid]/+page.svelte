@@ -93,10 +93,10 @@
 			<div class="swiper">
 				<div class="swiper-wrapper">
 					{#each album.photos as photo, i}
-						<div class="swiper-slide">
+						<div class="swiper-slide" data-bs-theme="dark">
 							<div
 								class="h-100"
-								style="background-image: url('{photo.url}'); background-color:var(--bs-bg-1);
+								style="background-image: url('{photo.url}'); background-color:var(--bs-bg-body);
 							background-repeat: no-repeat; background-position: center; background-size: contain; min-height:100svh;">
 							</div>
 							{#if photo.title}

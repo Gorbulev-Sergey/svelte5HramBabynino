@@ -91,7 +91,7 @@
 		if (localStorage.getItem('SETTINGS.theme.isSystem') == 'true') {
 			SETTINGS.theme.isSystem = true;
 			// Устанавливаем прослушиватель на изменение темы в системе
-			window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+			window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
 				if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
 					SETTINGS.theme.theme = 'dark';
 				} else {
@@ -116,11 +116,15 @@
 			class="btn btn-sm bg-transparent {page.url.pathname.includes(route.url)
 				? 'fw-bold'
 				: ''} rounded-3 text-uppercase px-2"
-			href={route.url}
-		>
+			href={route.url}>
 			{@html route.title}
 		</a>
 	{/each}
+	{#if data.user && data.user.role === 'admin'}
+		<a class="btn btn-sm btn-solid theme-inverse rounded-3 text-uppercase" href="/admin/posts">
+			Панель администратора
+		</a>
+	{/if}
 {/snippet}
 
 {#snippet addNav()}
@@ -132,24 +136,21 @@
 			class="menu-item rounded-3 {!SETTINGS.theme.isSystem && SETTINGS.theme.theme == 'light'
 				? 'fw-bold'
 				: ' '} w-100 text-start rounded-0 ps-3"
-			onclick={async () => changeTheme('light', false)}
-		>
+			onclick={async () => changeTheme('light', false)}>
 			Светлая тема
 		</button>
 		<button
 			class="menu-item rounded-3 {!SETTINGS.theme.isSystem && SETTINGS.theme.theme == 'dark'
 				? 'fw-bold'
 				: ''} w-100 text-start rounded-0 ps-3"
-			onclick={async () => changeTheme('dark', false)}
-		>
+			onclick={async () => changeTheme('dark', false)}>
 			Тёмная тема
 		</button>
 		<button
 			class="menu-item rounded-3 {SETTINGS.theme.isSystem
 				? 'fw-bold'
 				: ' '} w-100 text-start rounded-0 ps-3"
-			onclick={async () => changeTheme('', true)}
-		>
+			onclick={async () => changeTheme('', true)}>
 			Как в системе
 		</button>
 	</div>
@@ -168,15 +169,13 @@
 							href="https://max.ru/101623517"
 							target="_blank"
 							style="width: 1.7em; height: 1.7em;"
-							title="Max"
-						>
+							title="Max">
 							<img src={max} alt="" />
 						</a>
 						<a
 							class="badge bg-dark text-light text-decoration-none"
 							href="tel:89208768928"
-							target="_blank"
-						>
+							target="_blank">
 							+79208768928
 						</a>,
 					</div>
@@ -190,15 +189,13 @@
 							href="https://max.ru/44254244"
 							target="_blank"
 							style="width: 1.7em; height: 1.7em;"
-							title="Max"
-						>
+							title="Max">
 							<img src={max} alt="" />
 						</a>
 						<a
 							class="badge bg-dark text-light text-decoration-none"
 							href="tel:89105163686"
-							target="_blank"
-						>
+							target="_blank">
 							+79105163686
 						</a>
 					</div>
@@ -227,8 +224,7 @@
 								await logOutSession();
 								await refreshAll();
 								goto('/');
-							}}
-						>
+							}}>
 							Выйти
 						</button>
 					{:else}
@@ -240,8 +236,7 @@
 
 								await logInSession(idToken);
 								await refreshAll();
-							}}
-						>
+							}}>
 							Войти через Google
 						</button>
 					{/if}
@@ -253,8 +248,7 @@
 			<a
 				href="https://tips.tips/000469265"
 				class="btn btn-solid theme-inverse rounded-3 mt-1"
-				target="_blank"
-			>
+				target="_blank">
 				Поддержать наш храм
 			</a>
 
