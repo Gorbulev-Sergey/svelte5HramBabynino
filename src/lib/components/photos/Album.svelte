@@ -21,7 +21,7 @@
 <div
 	id={uid}
 	class="img-fluid rounded-3 d-flex flex-column-reverse h-100 hover-lift text-wrap ratio-16x9"
-	style="background-image: url({album.cover});
+	style="background-image: url('{album.cover}');
 				background-repeat: no-repeat; background-position: center; background-size: cover;  cursor:pointer;"
 	onclick={() => {
 		if (uid != '' && album.photos.length > 0) {
@@ -29,12 +29,10 @@
 		}
 	}}
 	onmouseover={() => (bgOpacity = 90)}
-	onmouseout={() => (bgOpacity = 50)}
->
+	onmouseout={() => (bgOpacity = 50)}>
 	<div
 		class="d-flex flex-column bg-1 bg-opacity-{bgOpacity} px-4 py-3 rounded-bottom-3"
-		style={styleTransition}
-	>
+		style={styleTransition}>
 		<h5 class="w-100 mb-0">
 			{album.title}
 		</h5>

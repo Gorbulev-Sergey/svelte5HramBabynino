@@ -184,7 +184,6 @@
 				if (p === undefined) album.photos = [...album.photos, _Photo('', v)];
 			});
 			minIOStore.isShow = false;
-			console.log(minIOStore.photos);
 		}
 	}}
 	onCancel={() => {
@@ -287,7 +286,7 @@
 								<!-- svelte-ignore a11y_no_static_element_interactions -->
 								<div
 									class="h-100 rounded-3 w-100 d-flex align-items-start justify-content-end hover-lift"
-									style="background-image: url({photo.url}); background-repeat: no-repeat; background-position: center; background-size: cover; min-height:11.5em; cursor:pointer"
+									style="background-image: url('{photo.url}'); background-repeat: no-repeat; background-position: center; background-size: cover; min-height:11.5em; cursor:pointer"
 									onclick={() => {
 										minIOStore.photos = !minIOStore.photos.includes(photo.url)
 											? [...minIOStore.photos, photo.url]
