@@ -2,8 +2,8 @@
 	import BreadCrumb from '#lib/components/BreadCrumb.svelte';
 	import Container from '#lib/components/Container.svelte';
 	import Maket from '#lib/components/Maket/Maket.svelte';
-	import PageTitle from '#lib/components/PageTitle.svelte';
 	import type { IContacts } from '#lib/models/Contacts.js';
+	import max from '#lib/assets/max.svg';
 
 	let { data } = $props();
 	let contacts = $derived<IContacts>(data.contacts);
@@ -27,8 +27,7 @@
 						style="width: 2.3em; height:2.3em"
 						href={item.url}
 						target="_blank"
-						title={item.title}
-					>
+						title={item.title}>
 						{@html item.icon}
 					</a>
 				{/each}
@@ -64,16 +63,14 @@
 												href="https://max.ru/{item.max}"
 												target="_blank"
 												style="width: 1.7em; height: 1.7em;"
-												title="Max"
-											>
-												<img src={'/max.svg'} alt="" />
+												title="Max">
+												<img src={max} alt="" />
 											</a>
 										{/if}
 										<a
 											class="badge bg-dark text-light"
 											style="text-decoration: none;"
-											href="tel:{item.phone}"
-										>
+											href="tel:{item.phone}">
 											{item.phone}
 										</a>
 									</div>
@@ -91,8 +88,7 @@
 										style="width: 2.3em; height:2.3em"
 										href={item.url}
 										target="_blank"
-										title={item.title}
-									>
+										title={item.title}>
 										{@html item.icon}
 									</a>
 								{/each}
@@ -122,8 +118,7 @@
 				width="100%"
 				height="100%"
 				frameborder="1"
-				allowfullscreen={true}
-			></iframe>
+				allowfullscreen={true}></iframe>
 		</div>
 	{/snippet}
 </Maket>

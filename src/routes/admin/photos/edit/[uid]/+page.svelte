@@ -4,7 +4,7 @@
 	import { type IPhoto, Photo as _Photo } from '#lib/models/photos/Photo';
 	import { Album } from '#lib/models/photos/Album';
 	import { db } from '#lib/settings/firebase';
-	import { onValue, push, ref as refDb } from 'firebase/database';
+	import { onValue, push, ref, update } from 'firebase/database';
 	import MaketAdmin from '#lib/components/Maket/MaketAdmin.svelte';
 	import BreadCrumb from '#lib/components/BreadCrumb.svelte';
 	import Dialog from '#lib/components/Dialog.svelte';
@@ -36,7 +36,7 @@
 	});
 
 	onMount(async () => {
-		onValue(refDb(db, `/photos/${page.params.uid}`), s => {
+		onValue(ref(db, `/photos/${page.params.uid}`), s => {
 			if (s.exists()) {
 				album = s.val();
 			}
@@ -60,7 +60,7 @@
 					class="btn btn-sm btn-solid theme-inverse rounded-3"
 					onclick={async () => {
 						if (!album.cover && album.photos.length > 0) album.cover = album.photos[0].url;
-						push(refDb(db, '/photos'), album);
+						update(ref(db, `/photos/${page.params.uid}`), album);
 						goto('/admin/photos');
 					}}>
 					Сохранить
