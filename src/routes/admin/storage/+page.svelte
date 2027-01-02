@@ -469,4 +469,5 @@
 <DialogPhoto
 	bind:isShow={isModalShow.photo.fullScreen}
 	photo={selectedPhoto}
-	photos={await photos} />
+	photos={await photos}
+	isExifShow={true} />

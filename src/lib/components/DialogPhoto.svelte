@@ -2,13 +2,13 @@
 	import { onMount, untrack, type Snippet } from 'svelte';
 	import exifr from 'exifr';
 	import type { IPhoto } from '#lib/models/photos/Photo.ts';
-	import { toast } from '@gorbulevsv/toaster';
 
 	interface IProps {
 		photo?: IPhoto;
 		photos?: IPhoto[];
 		children?: Snippet<[]>;
 		isShow?: boolean;
+		isExifShow?: boolean;
 		onCancel?: () => void;
 	}
 	let {
@@ -16,6 +16,7 @@
 		photos,
 		children,
 		isShow = $bindable(false),
+		isExifShow = false,
 		onCancel = () => {}
 	}: IProps = $props();
 
@@ -46,7 +47,7 @@
 		}
 	});
 
-	onMount(async () => {
+	onMount(() => {
 		document.addEventListener('wheel', e => {
 			if (photo && photos && photos.length > 0) {
 				let index = photos.indexOf(photo);
@@ -67,79 +68,15 @@
 
 <dialog {id} class="my-dialog dialog-fullscreen border-0 p-0 bg-transparent">
 	<div
-		class="position-absolute w-100 d-flex justify-content-between align-items-center p-3"
-		style="z-index:1000; left:0; top:0">
-	</div>
-	<div
 		class="d-flex flex-column position-relative img-fluid h-100"
 		style="background-image: url('{photo?.url}'); background-repeat: no-repeat; background-position: center; background-size: contain;">
 		{#if children}
 			{@render children?.()}
 		{/if}
 
-		{#if photo?.url && photo.url.trim() !== ''}
-			{let exif = await exifr.parse(photo.url, {})}
-			{#if exif}
-				<div class="position-absolute d-flex justify-content-center w-100 bottom-0">
-					<div
-						class="d-flex flex-column gap-0 theme-inverse bg-body bg-opacity-50 rounded-3 mb-3 p-5 flex-wrap"
-						style="max-height: 20em;">
-						{#if exif.Model}
-							<div class="text-light">Камера: <b>{exif.Model}</b></div>
-						{/if}
-						{#if exif.LensModel}
-							<div class="text-light">
-								Объектив: <b>{exif.LensModel}</b>
-							</div>
-						{/if}
-						{#if exif.FocalLength}
-							<div class="text-light">
-								Фокусное расстояние: <b>{exif.FocalLength} мм</b>
-							</div>
-						{/if}
-						{#if exif.FNumber}
-							<div class="text-light">
-								Диафрагма: <b>{exif.FNumber}</b>
-							</div>
-						{/if}
-						{#if exif.ISO}
-							<div class="text-light">
-								ISO: <b>{exif.ISO}</b>
-							</div>
-						{/if}
-						{#if exif.ExposureMode}
-							<div class="text-light">
-								Экспозиция: <b>{exif.ExposureMode}</b>
-							</div>
-						{/if}
-						{#if exif.WhiteBalance}
-							<div class="text-light">
-								Баланс белого: <b>{exif.WhiteBalance}</b>
-							</div>
-						{/if}
-						{#if exif.ExifImageHeight}
-							<div class="text-light">
-								Разрешение: <b>{exif.ExifImageWidth}*{exif.ExifImageHeight} пикселей</b>
-							</div>
-						{/if}
-						{#if exif.Artist}
-							<div class="text-light">
-								Автор: <b>{exif.Artist}</b>
-							</div>
-						{/if}
-						{#if exif.DateTime}
-							<div class="text-light">
-								Дата: <b>{exif.DateTime}</b>
-							</div>
-						{/if}
-					</div>
-				</div>
-			{/if}
-		{/if}
-
 		<div class="d-flex align-items-center justify-content-between p-1">
 			<div class="d-flex gap-1 align-items-center">
-				<button
+				<!-- <button
 					aria-label="Скачать фотографию"
 					class="btn-icon btn-sm bg-1 bg-opacity-50 rounded-3"
 					title="Скачать фотографию"
@@ -147,20 +84,13 @@
 						if (photo?.url) downloadImage(photo.url);
 					}}>
 					<i class="bi bi-cloud-download"></i>
-				</button>
+				</button> -->
 				<button
 					aria-label="Скопировать url"
 					class="btn-icon btn-sm bg-1 bg-opacity-50 rounded-3"
 					title="Скопировать url"
 					onclick={() => {
-						navigator.clipboard.writeText(photo?.url || '').then(() => {
-							// toast({
-							// 	title: 'Сообщение',
-							// 	content: 'Ссылка скописрована!',
-							// 	bg: 'success',
-							// 	_class: 'bg-opacity-30'
-							// });
-						});
+						navigator.clipboard.writeText(photo?.url || '').then(() => {});
 					}}>
 					<i class="bi bi-copy"></i>
 				</button>
@@ -175,7 +105,66 @@
 				<i class="bi bi-x-lg"></i>
 			</button>
 		</div>
-		<div class="flex-grow-1 d-flex align-items-end">
+		<div class="flex-grow-1 d-flex flex-column justify-content-end">
+			{#if isExifShow && photo?.url && photo.url.trim() !== ''}
+				{let exif = await exifr.parse(photo.url, {})}
+				{#if exif}
+					<div class="d-flex justify-content-center w-100">
+						<div
+							class="d-flex flex-column gap-0 theme-inverse bg-1 bg-opacity-50 rounded-3 p-5 flex-wrap"
+							style="max-height: 20em;">
+							{#if exif.Model}
+								<div class="text-light">Камера: <b>{exif.Model}</b></div>
+							{/if}
+							{#if exif.LensModel}
+								<div class="text-light">
+									Объектив: <b>{exif.LensModel}</b>
+								</div>
+							{/if}
+							{#if exif.FocalLength}
+								<div class="text-light">
+									Фокусное расстояние: <b>{exif.FocalLength} мм</b>
+								</div>
+							{/if}
+							{#if exif.FNumber}
+								<div class="text-light">
+									Диафрагма: <b>{exif.FNumber}</b>
+								</div>
+							{/if}
+							{#if exif.ISO}
+								<div class="text-light">
+									ISO: <b>{exif.ISO}</b>
+								</div>
+							{/if}
+							{#if exif.ExposureMode}
+								<div class="text-light">
+									Экспозиция: <b>{exif.ExposureMode}</b>
+								</div>
+							{/if}
+							{#if exif.WhiteBalance}
+								<div class="text-light">
+									Баланс белого: <b>{exif.WhiteBalance}</b>
+								</div>
+							{/if}
+							{#if exif.ExifImageHeight}
+								<div class="text-light">
+									Разрешение: <b>{exif.ExifImageWidth}*{exif.ExifImageHeight} пикселей</b>
+								</div>
+							{/if}
+							{#if exif.Artist}
+								<div class="text-light">
+									Автор: <b>{exif.Artist}</b>
+								</div>
+							{/if}
+							{#if exif.DateTime}
+								<div class="text-light">
+									Дата: <b>{exif.DateTime}</b>
+								</div>
+							{/if}
+						</div>
+					</div>
+				{/if}
+			{/if}
 			<div class="d-flex align-items-center justify-content-center w-100">
 				<div
 					class="d-flex align-items-center bg-1 bg-opacity-40 p-2 gap-2 overflow-x-auto m-2 rounded-3 scroll-container">
